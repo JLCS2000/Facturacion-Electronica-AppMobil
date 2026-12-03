@@ -10,6 +10,10 @@
 6. Abrir un pull request hacia `main` con la plantilla; solicitar revisión a otro integrante. Resolver comentarios y conflictos; fusionar solo con comprobaciones satisfactorias.
 7. Actualizar main antes de empezar otra tarea. No hacer push forzado a main; evitar cambios ajenos al módulo.
 
+## Revisión de interfaz
+
+Antes de implementar una pantalla, consultar `docs/design/README.md`, `docs/design/DESIGN_SYSTEM.md` y la captura relacionada en `docs/design/screenshots/`. Reutilizar el tema definido en `lib/app/theme.dart` y los widgets compartidos existentes. En el pull request, confirmar que la pantalla conserva la paleta, tipografía, espaciado y estados visuales del sistema FACe; incluir una captura de la implementación cuando sea posible.
+
 Ramas sugeridas: `feature/auth`, `feature/clientes-productos`, `feature/emision`, `feature/facturas-dashboard`, `feature/perfil-comunidad`. Dividirlas en tareas pequeñas. Una rama por cambio y PR facilita la revisión; cada integrante debe conservar evidencia de su contribución.
 
 ## Mantenimiento de main

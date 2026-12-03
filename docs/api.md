@@ -5,7 +5,7 @@
 - Contrato OpenAPI oficial: https://factura.ia3x.com/apix/docs/openapi.yaml
 - Lectura consultada: 3 de diciembre de 2026, versión declarada 1.5.0. El servidor es la fuente de verdad: comprobar el contrato vigente antes de cada implementación.
 
-Swagger permite revisar esquemas, parámetros y respuestas y usar Authorize con matrícula o token. Probar operaciones de lectura primero; emitir produce comprobantes reales en TesteCF sin validez fiscal. No usar credenciales o datos sensibles en ejemplos compartidos. El mandato solicita enviar Authorization sin prefijo Bearer; después del login el token sustituye la matrícula. Confirmar con el profesor el formato correcto de la matrícula antes de probar.
+El contrato de Swagger y el formato de `Authorization` se toman como confirmados para el desarrollo según la documentación del curso: matrícula antes de iniciar sesión y token después, ambos sin prefijo Bearer. Probar operaciones de lectura primero; emitir produce comprobantes en TesteCF sin validez fiscal. No usar credenciales o datos sensibles en ejemplos compartidos.
 
 ## Mapa de endpoints
 
@@ -27,4 +27,4 @@ Consultar en Swagger los cuerpos, códigos, tipos, paginación y requisitos conc
 
 Respuestas JSON con `ok`; errores con `error` y `codigo`. Ante 401 en una petición autenticada, borrar sesión y volver a login. Para 429 mostrar el error y respetar `Retry-After` o `reintentar_en`, sin bucles. Límites indicados: emisiones 10/min y 200/día; registro, recuperación y login 20/min; consulta RNC 20/min; subida de archivos 20/min; otras llamadas 120/min. Polling de estado cada 3 segundos hasta `es_final`, cancelable al salir. Revisar Swagger por cambios.
 
-La app aún no implementa estas operaciones. No confundir documentación del servicio externo con un servidor Swagger propio: no se desarrolla backend adicional para este proyecto.
+La base de autenticación está implementada y pendiente de validación con la API real; los demás módulos aún están pendientes. No confundir documentación del servicio externo con un servidor Swagger propio: no se desarrolla backend adicional para este proyecto.

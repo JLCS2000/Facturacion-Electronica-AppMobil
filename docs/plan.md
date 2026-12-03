@@ -18,4 +18,4 @@ Cada módulo debe compilar, manejar carga/errores y estar probado en Android con
 4. Verificar comportamiento con pocos datos y emisiones controladas; permisos, conectividad, errores, paginación y llamadas al portal.
 5. Construir APK e instalar en otro teléfono. Preparar video con participación de los cinco, PDF con nombres, matrículas y fotos y enlaces/QR funcionales al repo, APK y video. Ensayar defensa.
 
-Pendiente: fechas oficiales, identificador Android definitivo, revisión cruzada por módulo, icono con cinco avatares, foto de cada integrante y enlaces finales. El valor de matrícula publicado en el listado puede requerir formato distinto en API; confirmar antes de configurar.
+Pendiente: fechas oficiales, identificador Android definitivo, revisión cruzada por módulo, icono con cinco avatares, foto de cada integrante y enlaces finales. Usar el formato de matrícula y Authorization documentado por el mandato y Swagger.
