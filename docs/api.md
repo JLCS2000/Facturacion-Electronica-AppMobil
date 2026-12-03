@@ -5,7 +5,7 @@
 - Contrato OpenAPI oficial: https://factura.ia3x.com/apix/docs/openapi.yaml
 - Lectura consultada: 3 de diciembre de 2026, versión declarada 1.5.0. El servidor es la fuente de verdad: comprobar el contrato vigente antes de cada implementación.
 
-Swagger permite revisar esquemas, parámetros y respuestas y usar Authorize con matrícula o token. Probar operaciones de lectura primero; emitir produce comprobantes reales en TesteCF sin validez fiscal. No usar credenciales o datos sensibles en ejemplos compartidos. El mandato solicita enviar Authorization sin prefijo Bearer; después del login el token sustituye la matrícula. Confirmar con el profesor el formato correcto de la matrícula antes de probar.
+El contrato de Swagger y el formato de `Authorization` se toman como confirmados para el desarrollo según la documentación del curso: matrícula antes de iniciar sesión y token después, ambos sin prefijo Bearer. Probar operaciones de lectura primero; emitir produce comprobantes en TesteCF sin validez fiscal. No usar credenciales o datos sensibles en ejemplos compartidos.
 
 ## Mapa de endpoints
 

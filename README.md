@@ -17,7 +17,7 @@ Asignaciones propuestas; el grupo puede ajustarlas. Todos revisan e integran.
 1. Instalar Git, Flutter estable **3.47.7**, Android Studio y Android SDK; ejecutar `flutter doctor` y resolver los avisos. Aceptar licencias Android con `flutter doctor --android-licenses` cuando corresponda.
 2. Clonar este repositorio y abrirlo en el editor.
 3. Ejecutar `flutter pub get`, `flutter analyze`, `flutter test` y `flutter run` con un dispositivo Android conectado o emulador.
-4. Para la integración futura: `flutter run --dart-define=CAPTAIN_ENROLLMENT=VALOR_CONFIRMADO`. URL opcional: `--dart-define=API_BASE_URL=https://factura.ia3x.com/apix`. La configuración se puede extraer del APK; no poner secretos en ella.
+4. Para la integración: `flutter run --dart-define=CAPTAIN_ENROLLMENT=MATRICULA_DEL_CAPITAN`. URL opcional: `--dart-define=API_BASE_URL=https://factura.ia3x.com/apix`. La configuración se puede extraer del APK; no poner secretos en ella.
 5. Compilar con `flutter build apk --release` y probar la instalación en otro dispositivo. La firma y distribución final se deben acordar antes de la entrega.
 
 El identificador Android `com.example.face_app` y el icono Flutter son provisionales: acordar identificador y crear icono con los cinco avatares antes de entregar. El permiso de red está configurado; GPS y cámara deben agregarse al implementar esos módulos y comprobar sus requisitos de Android.
