@@ -1,0 +1,17 @@
+# Contribuir a FACe
+
+## Flujo del equipo
+
+1. Tener acceso al repositorio y clonar. Actualizar main: `git switch main` y `git pull origin main`.
+2. Crear una rama corta desde main: `git switch -c feature/clientes-lista` (alternativas: `fix/...`, `docs/...`).
+3. Trabajar en el módulo asignado y coordinar cambios compartidos antes de modificar `lib/app` o `lib/core`. No subir credenciales.
+4. Ejecutar `dart format .`, `flutter analyze` y `flutter test`. Añadir pruebas de comportamiento para lógica relevante y documentar pruebas manuales y permisos.
+5. Revisar `git status` y `git diff`, hacer commits descriptivos y subir: `git push -u origin feature/clientes-lista`.
+6. Abrir un pull request hacia `main` con la plantilla; solicitar revisión a otro integrante. Resolver comentarios y conflictos; fusionar solo con comprobaciones satisfactorias.
+7. Actualizar main antes de empezar otra tarea. No hacer push forzado a main; evitar cambios ajenos al módulo.
+
+Ramas sugeridas: `feature/auth`, `feature/clientes-productos`, `feature/emision`, `feature/facturas-dashboard`, `feature/perfil-comunidad`. Dividirlas en tareas pequeñas. Una rama por cambio y PR facilita la revisión; cada integrante debe conservar evidencia de su contribución.
+
+## Mantenimiento de main
+
+El administrador debe configurar en GitHub una regla de protección o ruleset para exigir PR, al menos una revisión y CI exitoso cuando el plan y permisos lo permitan. La presencia de este documento o del workflow no activa esa protección. Nunca registrar token de acceso ni contraseñas en issues, PR, repositorio o logs.
