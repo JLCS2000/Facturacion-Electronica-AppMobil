@@ -14,4 +14,4 @@ Ramas sugeridas: `feature/auth`, `feature/clientes-productos`, `feature/emision`
 
 ## Mantenimiento de main
 
-El administrador debe configurar en GitHub una regla de protección o ruleset para exigir PR, al menos una revisión y CI exitoso cuando el plan y permisos lo permitan. La presencia de este documento o del workflow no activa esa protección. Nunca registrar token de acceso ni contraseñas en issues, PR, repositorio o logs.
+La rama main está protegida: requiere un pull request, una aprobación y el chequeo check exitoso con la rama actualizada. Los administradores pueden omitir estas reglas; deben seguir el mismo flujo por acuerdo del equipo. El administrador puede revisar la configuración de protección en GitHub. Nunca registrar token de acceso ni contraseñas en issues, PR, repositorio o logs.
