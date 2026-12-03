@@ -27,4 +27,4 @@ Consultar en Swagger los cuerpos, códigos, tipos, paginación y requisitos conc
 
 Respuestas JSON con `ok`; errores con `error` y `codigo`. Ante 401 en una petición autenticada, borrar sesión y volver a login. Para 429 mostrar el error y respetar `Retry-After` o `reintentar_en`, sin bucles. Límites indicados: emisiones 10/min y 200/día; registro, recuperación y login 20/min; consulta RNC 20/min; subida de archivos 20/min; otras llamadas 120/min. Polling de estado cada 3 segundos hasta `es_final`, cancelable al salir. Revisar Swagger por cambios.
 
-La app aún no implementa estas operaciones. No confundir documentación del servicio externo con un servidor Swagger propio: no se desarrolla backend adicional para este proyecto.
+La base de autenticación está implementada y pendiente de validación con la API real; los demás módulos aún están pendientes. No confundir documentación del servicio externo con un servidor Swagger propio: no se desarrolla backend adicional para este proyecto.

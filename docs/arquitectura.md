@@ -2,7 +2,7 @@
 
 ## Principios
 
-Organización por funcionalidad y separación de responsabilidades. La aplicación base usa únicamente Flutter y navegación estándar; elegir y acordar dependencias adicionales mediante PR. La estructura es un contrato de equipo, no módulos funcionales terminados.
+Organización por funcionalidad y separación de responsabilidades. La base utiliza Flutter, Dio para HTTP y flutter_secure_storage para sesión; acordar dependencias adicionales mediante PR. La estructura es un contrato de equipo, no módulos funcionales terminados.
 
 ```text
 lib/
@@ -20,7 +20,7 @@ Cada carpeta de módulo contiene un README de alcance; crear subcarpetas al impl
 
 ## Integración prevista
 
-Diseñar un único cliente HTTP que aplique URL y Authorization de forma centralizada; matrícula antes de la sesión, token tras login, almacenamiento seguro, eliminación al cerrar sesión o recibir 401 autenticado. Normalizar errores de red, validación y API; respetar `Retry-After` en 429. No repetir automáticamente operaciones de emisión. Ver `api.md` antes de implementar. El archivo `AppConfig` solo expone configuración; todavía no existe cliente HTTP, gestor de sesión ni almacenamiento seguro.
+Diseñar un único cliente HTTP que aplique URL y Authorization de forma centralizada; matrícula antes de la sesión, token tras login, almacenamiento seguro, eliminación al cerrar sesión o recibir 401 autenticado. Normalizar errores de red, validación y API; respetar `Retry-After` en 429. No repetir automáticamente operaciones de emisión. Ver `api.md` antes de implementar. El archivo `AppConfig` expone configuración; la base de autenticación incorpora cliente HTTP, controlador y almacenamiento seguro. Los demás módulos deben utilizar y extender los contratos compartidos mediante revisión.
 
 Para facturas, mantener un `uid` estable por intento según Swagger; ante respuesta incierta comprobar el resultado antes de repetir. Polling con intervalo de 3 segundos, cancelable y que se detenga al finalizar o salir. Solicitar GPS real y manejar rechazo del permiso. No compartir credenciales entre integrantes; evitar datos de prueba sensibles en el repositorio.
 

@@ -1,0 +1,73 @@
+import 'package:dio/dio.dart';
+
+import 'api_exception.dart';
+
+/// Single transport for the course API. Callers choose the credential explicitly.
+class ApiClient {
+  ApiClient({required String baseUrl, Dio? dio})
+    : _dio =
+          dio ??
+          Dio(
+            BaseOptions(
+              baseUrl: baseUrl,
+              connectTimeout: const Duration(seconds: 15),
+              receiveTimeout: const Duration(seconds: 20),
+            ),
+          );
+  final Dio _dio;
+  Future<void> Function(String token)? onUnauthorized;
+
+  Future<Map<String, dynamic>> request(
+    String method,
+    String path, {
+    required String credential,
+    bool authenticated = false,
+    Map<String, dynamic>? data,
+  }) async {
+    try {
+      final response = await _dio.request<dynamic>(
+        path,
+        data: data,
+        options: Options(
+          method: method,
+          headers: {'Authorization': credential},
+        ),
+      );
+      final body = response.data;
+      if (body is! Map<String, dynamic>) {
+        throw const ApiException(
+          'La respuesta del servidor no tiene el formato esperado.',
+        );
+      }
+      if (body['ok'] == false) {
+        throw ApiException(
+          body['error']?.toString() ?? 'La solicitud no pudo completarse.',
+          statusCode: response.statusCode,
+        );
+      }
+      return body;
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 401 &&
+          authenticated &&
+          onUnauthorized != null) {
+        await onUnauthorized!(credential);
+      }
+      final body = e.response?.data;
+      final message = body is Map ? body['error']?.toString() : null;
+      final delay =
+          int.tryParse(e.response?.headers.value('retry-after') ?? '') ??
+          (body is Map ? int.tryParse('${body['reintentar_en']}') : null);
+      final status = e.response?.statusCode;
+      throw ApiException(
+        status == 429
+            ? 'Demasiadas solicitudes. Espera ${delay == null ? 'un momento' : '$delay segundos'} antes de intentarlo de nuevo.'
+            : (message ??
+                  (status == 401
+                      ? 'Credenciales incorrectas o sesión vencida.'
+                      : 'No fue posible conectar con el servidor.')),
+        statusCode: status,
+        retryAfter: delay,
+      );
+    }
+  }
+}

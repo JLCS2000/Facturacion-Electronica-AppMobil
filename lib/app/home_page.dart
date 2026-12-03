@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 
 import '../core/widgets/module_placeholder.dart';
+import '../features/auth/data/auth_controller.dart';
+import '../features/auth/presentation/auth_page.dart';
 
 class HomePage extends StatelessWidget {
-  const HomePage({super.key});
+  const HomePage({required this.auth, super.key});
+  final AuthController auth;
 
   static const modules = <(String, IconData)>[
-    ('Cuenta y sesión', Icons.person_outline),
     ('Clientes', Icons.people_outline),
     ('Productos', Icons.inventory_2_outlined),
     ('Emitir factura', Icons.receipt_long_outlined),
@@ -17,7 +19,30 @@ class HomePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('FACe')),
+    appBar: AppBar(
+      title: const Text('FACe'),
+      actions: [
+        PopupMenuButton<String>(
+          onSelected: (value) async {
+            if (value == 'change') {
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => AuthPage(auth: auth, mode: AuthMode.change),
+                ),
+              );
+            } else {
+              try {
+                await auth.logout();
+              } catch (_) {}
+            }
+          },
+          itemBuilder: (_) => const [
+            PopupMenuItem(value: 'change', child: Text('Cambiar clave')),
+            PopupMenuItem(value: 'logout', child: Text('Cerrar sesión')),
+          ],
+        ),
+      ],
+    ),
     body: ListView(
       padding: const EdgeInsets.all(16),
       children: [
