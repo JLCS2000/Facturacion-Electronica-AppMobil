@@ -23,17 +23,22 @@ class ApiClient {
     required String credential,
     bool authenticated = false,
     Map<String, dynamic>? data,
+    Map<String, dynamic>? queryParameters,
   }) async {
     try {
       final response = await _dio.request<dynamic>(
         path,
         data: data,
+        queryParameters: queryParameters,
         options: Options(
           method: method,
           headers: {'Authorization': credential},
         ),
       );
       final body = response.data;
+      if (body == null || (body is String && body.trim().isEmpty)) {
+        return const <String, dynamic>{'ok': true};
+      }
       if (body is! Map<String, dynamic>) {
         throw const ApiException(
           'La respuesta del servidor no tiene el formato esperado.',
