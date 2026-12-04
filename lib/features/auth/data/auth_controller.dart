@@ -71,13 +71,22 @@ class AuthController extends ChangeNotifier {
     String method,
     String path, {
     Map<String, dynamic>? data,
+    Map<String, dynamic>? queryParameters,
   }) => api.request(
     method,
     path,
     credential: _sessionToken,
     authenticated: true,
     data: data,
+    queryParameters: queryParameters,
   );
+
+  /// La consulta de RNC usa la matrícula según Swagger, no el token de sesión.
+  Future<Map<String, dynamic>> enrollmentRequest(
+    String method,
+    String path, {
+    Map<String, dynamic>? data,
+  }) => api.request(method, path, credential: _matricula, data: data);
 
   Future<void> login(String email, String password) async {
     final result = await api.request(

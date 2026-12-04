@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../core/widgets/module_placeholder.dart';
 import '../features/auth/data/auth_controller.dart';
 import '../features/auth/presentation/auth_page.dart';
+import '../features/clients/presentation/clients_page.dart';
+import '../features/products/presentation/products_page.dart';
 
 class HomePage extends StatelessWidget {
   const HomePage({required this.auth, super.key});
@@ -63,7 +65,11 @@ class HomePage extends StatelessWidget {
               trailing: const Icon(Icons.chevron_right),
               onTap: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(
-                  builder: (_) => ModulePlaceholder(title: name),
+                  builder: (_) => switch (name) {
+                    'Clientes' => ClientsPage(auth: auth),
+                    'Productos' => ProductsPage(auth: auth),
+                    _ => ModulePlaceholder(title: name),
+                  },
                 ),
               ),
             ),
