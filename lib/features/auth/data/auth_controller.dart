@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart' show CancelToken;
 import 'package:flutter/foundation.dart';
 
 import '../../../core/network/api_client.dart';
@@ -81,12 +82,42 @@ class AuthController extends ChangeNotifier {
     queryParameters: queryParameters,
   );
 
-  /// La consulta de RNC usa la matrícula según Swagger, no el token de sesión.
+  /// Entry point for operations authenticated with the configured enrollment.
   Future<Map<String, dynamic>> enrollmentRequest(
     String method,
     String path, {
     Map<String, dynamic>? data,
-  }) => api.request(method, path, credential: _matricula, data: data);
+    Map<String, dynamic>? queryParameters,
+  }) => api.request(
+    method,
+    path,
+    credential: _matricula,
+    data: data,
+    queryParameters: queryParameters,
+  );
+
+  /// Sube un archivo (multipart) con el token de la sesión actual.
+  Future<Map<String, dynamic>> authenticatedUpload(
+    String path, {
+    required String fieldName,
+    required String filePath,
+    required String fileName,
+    required String mimeType,
+    Map<String, String>? fields,
+    void Function(int sent, int total)? onSendProgress,
+    CancelToken? cancelToken,
+  }) => api.upload(
+    path,
+    credential: _sessionToken,
+    authenticated: true,
+    fieldName: fieldName,
+    filePath: filePath,
+    fileName: fileName,
+    mimeType: mimeType,
+    fields: fields,
+    onSendProgress: onSendProgress,
+    cancelToken: cancelToken,
+  );
 
   Future<void> login(String email, String password) async {
     final result = await api.request(

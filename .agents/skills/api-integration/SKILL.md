@@ -10,7 +10,7 @@ Partir de [API del proyecto](../../../docs/api.md) y [autenticación](../../../d
 
 ## Transporte compartido
 - Base configurable en AppConfig. Antes de login usar la matrícula configurada; tras login usar token en Authorization, sin Bearer según el mandato.
-- Inspeccionar `lib/core/network/api_client.dart` y `AuthController.authenticatedRequest`. La versión inicial solo recibe cuerpos Map y devuelve JSON Map; no ofrece todavía queryParameters, multipart, bytes ni cancelación.
+- Inspeccionar `lib/core/network/api_client.dart` y `AuthController.authenticatedRequest`. `request` solo recibe cuerpos Map y devuelve JSON Map; `upload` envía un archivo multipart con progreso y cancelación (ver `docs/perfil.md`). Aún no hay queryParameters ni descarga de bytes.
 - Extender ese contrato y sus consumidores con pruebas cuando el endpoint lo necesite. No enviar un PDF a un parser JSON ni un multipart como si fuera un mapa JSON.
 - Aplicar DTO explícitos para solicitud/respuesta. No asumir que todos los listados comparten envoltura, nombres de página o tipos de id.
 - Centralizar errores; un 401 autenticado invalida la sesión correspondiente, mientras que el 401 de login informa credenciales incorrectas. Evitar que una respuesta antigua elimine una sesión nueva.

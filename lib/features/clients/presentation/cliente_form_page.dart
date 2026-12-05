@@ -347,4 +347,3 @@ class _ResultadoRnc extends StatelessWidget {
     );
   }
 }
-

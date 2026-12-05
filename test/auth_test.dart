@@ -129,4 +129,19 @@ void main() {
     expect(seen, isEmpty);
     missing.dispose();
   });
+
+  test(
+    'las peticiones públicas autenticadas con matrícula aceptan filtros',
+    () async {
+      await auth.enrollmentRequest(
+        'GET',
+        '/noticias',
+        queryParameters: {'pagina': 2, 'por_pagina': 10},
+      );
+
+      expect(seen.last.headers['Authorization'], '20242485');
+      expect(seen.last.queryParameters, {'pagina': 2, 'por_pagina': 10});
+      expect(auth.signedIn, isFalse);
+    },
+  );
 }
