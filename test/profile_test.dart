@@ -216,21 +216,27 @@ void main() {
       final form = request.data as FormData;
       expect(form.files.single.key, 'foto');
       expect(form.files.single.value.filename, 'foto.jpg');
-      expect(form.files.single.value.contentType.toString(), contains('image/jpeg'));
+      expect(
+        form.files.single.value.contentType.toString(),
+        contains('image/jpeg'),
+      );
     });
 
-    test('muestra la foto que confirma el servidor y limpia la copia', () async {
-      expect(c.profile!.photoUrl, isNull);
-      await c.upload(photo);
-      expect(c.profile!.photoUrl, 'https://example.test/apix/f/1.jpg');
-      expect(c.photoRevision, 1);
-      expect(c.photoNotice, 'Foto de perfil actualizada.');
-      expect(c.photoNoticeIsSuccess, isTrue);
-      expect(c.photoError, isNull);
-      expect(c.uploading, isNull);
-      expect(c.busy, isFalse);
-      expect(picker.discarded, [photo]);
-    });
+    test(
+      'muestra la foto que confirma el servidor y limpia la copia',
+      () async {
+        expect(c.profile!.photoUrl, isNull);
+        await c.upload(photo);
+        expect(c.profile!.photoUrl, 'https://example.test/apix/f/1.jpg');
+        expect(c.photoRevision, 1);
+        expect(c.photoNotice, 'Foto de perfil actualizada.');
+        expect(c.photoNoticeIsSuccess, isTrue);
+        expect(c.photoError, isNull);
+        expect(c.uploading, isNull);
+        expect(c.busy, isFalse);
+        expect(picker.discarded, [photo]);
+      },
+    );
 
     test('si la respuesta no trae URL, consulta /auth/me', () async {
       h.answer = (o) {
@@ -254,7 +260,8 @@ void main() {
     });
 
     test('no finge éxito si el servidor nunca informa la foto', () async {
-      h.answer = (o) => o.path == '/auth/me' ? (200, meResponse) : (200, {'ok': true});
+      h.answer = (o) =>
+          o.path == '/auth/me' ? (200, meResponse) : (200, {'ok': true});
       expect(await c.upload(photo), isFalse);
       expect(c.profile!.photoUrl, isNull);
       expect(c.photoRevision, 0);

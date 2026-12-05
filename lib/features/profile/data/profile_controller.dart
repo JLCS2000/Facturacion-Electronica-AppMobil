@@ -1,9 +1,11 @@
+import 'dart:io';
+
 import 'package:dio/dio.dart' show CancelToken;
 import 'package:flutter/foundation.dart';
 
 import '../../../core/network/api_exception.dart';
+import '../../../core/media/picked_photo.dart';
 import '../../auth/data/auth_controller.dart';
-import '../domain/picked_photo.dart';
 import '../domain/user_profile.dart';
 import 'photo_picker.dart';
 
@@ -16,7 +18,7 @@ enum PhotoStatus { idle, picking, uploading }
 /// servidor; la imagen local solo se usa como vista previa mientras sube.
 class ProfileController extends ChangeNotifier {
   ProfileController({required this.auth, PhotoPicker? picker})
-    : picker = picker ?? ImagePickerPhotoPicker();
+    : picker = picker ?? ImagePickerPhotoPicker(maxSide: 512);
 
   final AuthController auth;
   final PhotoPicker picker;
@@ -105,6 +107,15 @@ class ProfileController extends ChangeNotifier {
     notifyListeners();
     var confirmed = false;
     try {
+      final bytes = await File(photo.path).length();
+      if (bytes == 0) {
+        photoError = 'La imagen seleccionada está vacía.';
+        return false;
+      }
+      if (bytes > PhotoFormats.maxUploadBytes) {
+        photoError = 'La imagen supera el límite de 6 MB.';
+        return false;
+      }
       final response = await auth.authenticatedUpload(
         '/auth/me/foto',
         fieldName: 'foto',

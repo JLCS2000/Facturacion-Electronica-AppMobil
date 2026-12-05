@@ -10,7 +10,6 @@ class ProfileAvatar extends StatefulWidget {
   const ProfileAvatar({
     required this.initials,
     this.photoUrl,
-    this.headers,
     this.localPreview,
     this.revision = 0,
     this.radius = 40,
@@ -19,7 +18,6 @@ class ProfileAvatar extends StatefulWidget {
 
   final String initials;
   final Uri? photoUrl;
-  final Map<String, String>? headers;
   final PickedPhoto? localPreview;
   final int revision;
   final double radius;
@@ -65,7 +63,6 @@ class _ProfileAvatarState extends State<ProfileAvatar> {
     } else if (url != null) {
       image = Image.network(
         url.toString(),
-        headers: widget.headers,
         fit: BoxFit.cover,
         errorBuilder: (_, _, _) => fallback,
         loadingBuilder: (context, child, progress) => progress == null

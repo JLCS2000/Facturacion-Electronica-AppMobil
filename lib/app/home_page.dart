@@ -3,13 +3,14 @@ import 'package:flutter/material.dart';
 import '../core/widgets/module_placeholder.dart';
 import '../features/auth/data/auth_controller.dart';
 import '../features/auth/presentation/auth_page.dart';
-import '../features/profile/presentation/profile_page.dart';
+import '../features/community/presentation/community_home_page.dart';
+import '../features/invoices/presentation/invoices_page.dart';
 
 class HomePage extends StatelessWidget {
   const HomePage({required this.auth, super.key});
   final AuthController auth;
 
-  static const _profileModule = 'Perfil y comunidad';
+  static const _communityModule = 'Perfil y comunidad';
 
   static const modules = <(String, IconData)>[
     ('Clientes', Icons.people_outline),
@@ -17,7 +18,7 @@ class HomePage extends StatelessWidget {
     ('Emitir factura', Icons.receipt_long_outlined),
     ('Mis facturas', Icons.folder_open_outlined),
     ('Dashboard', Icons.bar_chart_outlined),
-    (_profileModule, Icons.forum_outlined),
+    (_communityModule, Icons.forum_outlined),
   ];
 
   @override
@@ -26,6 +27,7 @@ class HomePage extends StatelessWidget {
       title: const Text('FACe'),
       actions: [
         PopupMenuButton<String>(
+          tooltip: 'Opciones de cuenta',
           onSelected: (value) async {
             if (value == 'change') {
               Navigator.of(context).push(
@@ -56,7 +58,7 @@ class HomePage extends StatelessWidget {
         const SizedBox(height: 8),
         const Text('Base del proyecto · Grupo 6 – Los Devs'),
         const SizedBox(height: 8),
-        const Text('Los módulos están pendientes de implementación.'),
+        const Text('Accede a tus facturas, perfil y comunidad.'),
         const SizedBox(height: 16),
         for (final (name, icon) in modules)
           Card(
@@ -66,9 +68,11 @@ class HomePage extends StatelessWidget {
               trailing: const Icon(Icons.chevron_right),
               onTap: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(
-                  builder: (_) => name == _profileModule
-                      ? ProfilePage(auth: auth)
-                      : ModulePlaceholder(title: name),
+                  builder: (_) => switch (name) {
+                    'Mis facturas' => InvoicesPage(auth: auth),
+                    _communityModule => CommunityHomePage(auth: auth),
+                    _ => ModulePlaceholder(title: name),
+                  },
                 ),
               ),
             ),

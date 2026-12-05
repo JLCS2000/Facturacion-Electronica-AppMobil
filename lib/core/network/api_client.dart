@@ -26,17 +26,19 @@ class ApiClient {
     required String credential,
     bool authenticated = false,
     Map<String, dynamic>? data,
+    Map<String, dynamic>? queryParameters,
   }) => _execute(
     credential: credential,
     authenticated: authenticated,
     send: () => _dio.request<dynamic>(
       path,
       data: data,
+      queryParameters: queryParameters,
       options: Options(method: method, headers: {'Authorization': credential}),
     ),
   );
 
-  /// Sube un archivo como `multipart/form-data` con un único campo.
+  /// Sube un archivo como `multipart/form-data`, con campos opcionales.
   ///
   /// No reintenta: una subida incierta debe decidirla quien llama.
   Future<Map<String, dynamic>> upload(
@@ -46,11 +48,20 @@ class ApiClient {
     required String filePath,
     required String fileName,
     required String mimeType,
+    Map<String, String>? fields,
     bool authenticated = false,
     void Function(int sent, int total)? onSendProgress,
     CancelToken? cancelToken,
   }) async {
+    if (fields?.containsKey(fieldName) ?? false) {
+      throw ArgumentError.value(
+        fieldName,
+        'fieldName',
+        'El campo del archivo no puede repetirse en fields.',
+      );
+    }
     final form = FormData.fromMap({
+      ...?fields,
       fieldName: await MultipartFile.fromFile(
         filePath,
         filename: fileName,

@@ -149,7 +149,7 @@ class _ProfilePageState extends State<ProfilePage> {
         }
         return _ProfileContent(
           controller: controller,
-          auth: widget.auth,
+          apiBaseUri: widget.auth.api.baseUri,
           onChangePhoto: _changePhoto,
         );
       },
@@ -160,21 +160,28 @@ class _ProfilePageState extends State<ProfilePage> {
 class _ProfileContent extends StatelessWidget {
   const _ProfileContent({
     required this.controller,
-    required this.auth,
+    required this.apiBaseUri,
     required this.onChangePhoto,
   });
   final ProfileController controller;
-  final AuthController auth;
+  final Uri apiBaseUri;
   final VoidCallback onChangePhoto;
 
   @override
   Widget build(BuildContext context) {
     final profile = controller.profile!;
     final textTheme = Theme.of(context).textTheme;
-    final parsed = Uri.tryParse(profile.photoUrl ?? '');
-    final url = parsed == null || parsed.toString().isEmpty
+    final photoUrl = profile.photoUrl;
+    final parsed = photoUrl == null || photoUrl.trim().isEmpty
         ? null
-        : auth.api.baseUri.resolveUri(parsed);
+        : Uri.tryParse(photoUrl);
+    final resolved = parsed == null ? null : apiBaseUri.resolveUri(parsed);
+    final url =
+        resolved != null &&
+            resolved.scheme == 'https' &&
+            resolved.host.isNotEmpty
+        ? resolved
+        : null;
     final uploading = controller.photoStatus == PhotoStatus.uploading;
     return ListView(
       padding: const EdgeInsets.all(16),
@@ -188,7 +195,6 @@ class _ProfileContent extends StatelessWidget {
                   ProfileAvatar(
                     initials: profile.initials,
                     photoUrl: url,
-                    headers: url == null ? null : auth.mediaHeadersFor(url),
                     localPreview: controller.uploading,
                     revision: controller.photoRevision,
                   ),
@@ -319,7 +325,8 @@ class _PreviewDialog extends StatelessWidget {
             child: Image.file(
               File(photo.path),
               fit: BoxFit.cover,
-              errorBuilder: (_, _, _) => const Icon(Icons.broken_image_outlined),
+              errorBuilder: (_, _, _) =>
+                  const Icon(Icons.broken_image_outlined),
             ),
           ),
         ),

@@ -72,12 +72,28 @@ class AuthController extends ChangeNotifier {
     String method,
     String path, {
     Map<String, dynamic>? data,
+    Map<String, dynamic>? queryParameters,
   }) => api.request(
     method,
     path,
     credential: _sessionToken,
     authenticated: true,
     data: data,
+    queryParameters: queryParameters,
+  );
+
+  /// Entry point for operations authenticated with the configured enrollment.
+  Future<Map<String, dynamic>> enrollmentRequest(
+    String method,
+    String path, {
+    Map<String, dynamic>? data,
+    Map<String, dynamic>? queryParameters,
+  }) => api.request(
+    method,
+    path,
+    credential: _matricula,
+    data: data,
+    queryParameters: queryParameters,
   );
 
   /// Sube un archivo (multipart) con el token de la sesión actual.
@@ -87,6 +103,7 @@ class AuthController extends ChangeNotifier {
     required String filePath,
     required String fileName,
     required String mimeType,
+    Map<String, String>? fields,
     void Function(int sent, int total)? onSendProgress,
     CancelToken? cancelToken,
   }) => api.upload(
@@ -97,19 +114,10 @@ class AuthController extends ChangeNotifier {
     filePath: filePath,
     fileName: fileName,
     mimeType: mimeType,
+    fields: fields,
     onSendProgress: onSendProgress,
     cancelToken: cancelToken,
   );
-
-  /// Cabecera para descargar recursos protegidos de la API (p. ej. imágenes).
-  ///
-  /// Solo se entrega si [url] pertenece al mismo host que la API: nunca se
-  /// envía el token a un servidor distinto.
-  Map<String, String>? mediaHeadersFor(Uri url) {
-    final token = _token;
-    if (token == null || url.host != api.baseUri.host) return null;
-    return {'Authorization': token};
-  }
 
   Future<void> login(String email, String password) async {
     final result = await api.request(

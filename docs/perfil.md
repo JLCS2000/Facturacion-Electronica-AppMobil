@@ -3,21 +3,18 @@
 Responsable propuesto: Lenin Vladimir (por confirmar por el equipo).
 Criterio de aceptación: tomar o elegir imagen, subirla y mostrar el resultado; manejar permisos y errores.
 
-Estado: **IMPLEMENTED**, sin verificar. Falta probarlo en un teléfono Android con la API real y revisar la bitácora; hasta entonces no debe marcarse VERIFIED.
+Estado: **IMPLEMENTED**, sin verificar. La implementación local usa la API confirmada en OpenAPI 1.5.0; falta probarla en un teléfono Android con la API real y revisar la bitácora. Hasta entonces no debe marcarse VERIFIED.
 
 ## Contrato usado
 
 | Operación | Ruta | Authorization | Solicitud | Fuente |
 | --- | --- | --- | --- | --- |
 | Consultar perfil | GET `/auth/me` | Token, sin Bearer | Sin cuerpo | [autenticación](autenticacion.md) |
-| Subir foto | POST `/auth/me/foto` | Token, sin Bearer | `multipart/form-data` con el campo `foto` | [modelo de dominio](modelo-dominio.md), según Swagger |
+| Subir foto | POST `/auth/me/foto` | Token, sin Bearer | `multipart/form-data` con el campo `foto`; JPEG, PNG o WebP; máximo 6 MB | OpenAPI 1.5.0 |
 
-Pendiente de confirmar en Swagger vigente (no se pudo consultar al implementar; no se inventó ningún valor):
+Swagger 1.5.0 confirma que `GET /auth/me` y la respuesta de subida incluyen `foto_url`; si la subida no devuelve la URL utilizable, la app vuelve a consultar `/auth/me`. El servidor reduce la imagen a 512 px y elimina EXIF/GPS. La implementación cliente también limita la resolución de selección para reducir la transferencia.
 
-- Tipos MIME y tamaño máximo que acepta `foto`. El cliente solo envía JPG, PNG o WebP (por extensión) y no impone un límite de tamaño de la API; si el servidor rechaza la imagen se muestra su respuesta (413 y 415 tienen mensaje propio).
-- Nombre y ubicación del campo con la URL de la foto en las respuestas de `GET /auth/me` y `POST /auth/me/foto`. El análisis acepta `foto_url`, `fotoUrl` o `foto`, en el cuerpo o dentro de `usuario`. Si la subida no devuelve la URL, se consulta `/auth/me`; si tampoco aparece, se informa y **no** se muestra como éxito.
-- Si la URL es relativa y si exige `Authorization`. Se resuelve contra la base de la API y el token solo se envía si el host coincide con el de la API.
-- Límite de subida de archivos: 20/min (ver [API](api.md)). No hay reintentos automáticos.
+La API documenta `foto_url` como pública y sin header; si es relativa, se resuelve contra la base de la API. La app no envía el token al solicitar la imagen. No hay reintentos automáticos. Límite de subida indicado por el servicio: 20/min (ver [API](api.md)).
 
 ## Flujo
 
@@ -41,8 +38,8 @@ Android puede destruir la actividad mientras se usa la cámara; al abrir el perf
 
 ## Decisiones
 
-- La imagen se reduce a 1024 px y calidad 85 al elegirla. Es decisión de la app para subir menos datos, no un requisito de la API.
-- Se extendió la red compartida con `ApiClient.upload` (multipart, progreso, cancelación) y `AuthController.authenticatedUpload` / `mediaHeadersFor`. `request` conserva su comportamiento. Es un cambio en `lib/core` y `lib/features/auth`: requiere revisión cruzada.
+- La imagen se reduce a 512 px al elegirla; el servidor también normaliza la imagen y elimina metadatos EXIF/GPS.
+- Se extendió la red compartida con `ApiClient.upload` (multipart, progreso, cancelación) y `AuthController.authenticatedUpload`. Las fotos devueltas por la API son públicas y se solicitan sin token. `request` conserva su comportamiento; `enrollmentRequest` atiende lecturas que requieren matrícula.
 - Un 401 durante la subida limpia la sesión y la pantalla vuelve al acceso.
 - Se agregó la dependencia `image_picker`. Ejecutar `flutter pub get` y **versionar el `pubspec.lock` actualizado**.
 - Fuera de alcance: quitar foto (`DELETE /auth/me/foto`) y adjuntar foto a factura (ítem 27, comparte el mismo selector y la subida).
