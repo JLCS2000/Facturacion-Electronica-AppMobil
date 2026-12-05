@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart' show CancelToken;
 import 'package:flutter/foundation.dart';
 
 import '../../../core/network/api_client.dart';
@@ -71,22 +72,44 @@ class AuthController extends ChangeNotifier {
     String method,
     String path, {
     Map<String, dynamic>? data,
-    Map<String, dynamic>? queryParameters,
   }) => api.request(
     method,
     path,
     credential: _sessionToken,
     authenticated: true,
     data: data,
-    queryParameters: queryParameters,
   );
 
-  /// La consulta de RNC usa la matrícula según Swagger, no el token de sesión.
-  Future<Map<String, dynamic>> enrollmentRequest(
-    String method,
+  /// Sube un archivo (multipart) con el token de la sesión actual.
+  Future<Map<String, dynamic>> authenticatedUpload(
     String path, {
-    Map<String, dynamic>? data,
-  }) => api.request(method, path, credential: _matricula, data: data);
+    required String fieldName,
+    required String filePath,
+    required String fileName,
+    required String mimeType,
+    void Function(int sent, int total)? onSendProgress,
+    CancelToken? cancelToken,
+  }) => api.upload(
+    path,
+    credential: _sessionToken,
+    authenticated: true,
+    fieldName: fieldName,
+    filePath: filePath,
+    fileName: fileName,
+    mimeType: mimeType,
+    onSendProgress: onSendProgress,
+    cancelToken: cancelToken,
+  );
+
+  /// Cabecera para descargar recursos protegidos de la API (p. ej. imágenes).
+  ///
+  /// Solo se entrega si [url] pertenece al mismo host que la API: nunca se
+  /// envía el token a un servidor distinto.
+  Map<String, String>? mediaHeadersFor(Uri url) {
+    final token = _token;
+    if (token == null || url.host != api.baseUri.host) return null;
+    return {'Authorization': token};
+  }
 
   Future<void> login(String email, String password) async {
     final result = await api.request(
