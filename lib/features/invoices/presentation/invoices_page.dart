@@ -11,6 +11,8 @@ import '../../products/presentation/products_page.dart';
 import '../data/invoices_controller.dart';
 import '../data/invoices_repository.dart';
 import '../domain/factura.dart';
+import 'factura_detail_page.dart';
+import 'factura_map_page.dart';
 
 class InvoicesPage extends StatefulWidget {
   const InvoicesPage({required this.auth, super.key});
@@ -81,6 +83,20 @@ class _InvoicesPageState extends State<InvoicesPage> {
                           ),
                         ],
                       ),
+                    ),
+                    IconButton(
+                      tooltip: 'Mapa de ubicaciones',
+                      icon: const Icon(Icons.map_outlined),
+                      onPressed: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => FacturaMapPage(
+                              auth: widget.auth,
+                              facturas: _controller.items,
+                            ),
+                          ),
+                        );
+                      },
                     ),
                   ],
                 ),
@@ -168,7 +184,7 @@ class _InvoicesPageState extends State<InvoicesPage> {
             );
           }
           final factura = c.items[index];
-          return _FacturaCard(factura: factura);
+          return _FacturaCard(factura: factura, auth: widget.auth);
         },
       ),
     );
@@ -193,9 +209,10 @@ class _InvoicesPageState extends State<InvoicesPage> {
 }
 
 class _FacturaCard extends StatelessWidget {
-  const _FacturaCard({required this.factura});
+  const _FacturaCard({required this.factura, required this.auth});
 
   final Factura factura;
+  final AuthController auth;
 
   @override
   Widget build(BuildContext context) {
@@ -214,6 +231,13 @@ class _FacturaCard extends StatelessWidget {
     }
 
     return AppCard(
+      onTap: () {
+        Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => FacturaDetailPage(auth: auth, facturaId: factura.id),
+          ),
+        );
+      },
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

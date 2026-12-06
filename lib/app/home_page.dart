@@ -5,6 +5,7 @@ import '../core/widgets/module_placeholder.dart';
 import '../features/auth/data/auth_controller.dart';
 import '../features/auth/presentation/auth_page.dart';
 import '../features/clients/presentation/clients_page.dart';
+import '../features/dashboard/presentation/dashboard_page.dart';
 import '../features/invoices/presentation/invoices_page.dart';
 import '../features/products/presentation/products_page.dart';
 
@@ -20,6 +21,7 @@ class HomePage extends StatelessWidget {
           'Clientes' => ClientsPage(auth: auth),
           'Productos' => ProductsPage(auth: auth),
           'Mis facturas' => InvoicesPage(auth: auth),
+          'Dashboard' => DashboardPage(auth: auth),
           _ => ModulePlaceholder(title: name),
         },
       ),

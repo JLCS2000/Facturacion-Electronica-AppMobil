@@ -81,6 +81,9 @@ class AuthController extends ChangeNotifier {
     queryParameters: queryParameters,
   );
 
+  Future<List<int>> downloadBytes(String path) =>
+      api.downloadBytes(path, credential: _sessionToken);
+
   /// La consulta de RNC usa la matrícula según Swagger, no el token de sesión.
   Future<Map<String, dynamic>> enrollmentRequest(
     String method,
