@@ -29,10 +29,10 @@ class PuntoSerie {
   final double total;
 
   factory PuntoSerie.fromJson(Map<String, dynamic> json) => PuntoSerie(
-        periodo: json['periodo']?.toString() ?? '',
-        cantidad: (json['cantidad'] as num?)?.toInt() ?? 0,
-        total: (json['total'] as num?)?.toDouble() ?? 0.0,
-      );
+    periodo: json['periodo']?.toString() ?? '',
+    cantidad: (json['cantidad'] as num?)?.toInt() ?? 0,
+    total: (json['total'] as num?)?.toDouble() ?? 0.0,
+  );
 }
 
 class Estadisticas {
@@ -48,10 +48,12 @@ class Estadisticas {
 
   factory Estadisticas.fromJson(Map<String, dynamic> json) {
     final resumenJson = json['resumen'];
-    final porDiaJson = json['por_dia'] as List<dynamic>? ??
+    final porDiaJson =
+        json['por_dia'] as List<dynamic>? ??
         json['porDia'] as List<dynamic>? ??
         const [];
-    final porMesJson = json['por_mes'] as List<dynamic>? ??
+    final porMesJson =
+        json['por_mes'] as List<dynamic>? ??
         json['porMes'] as List<dynamic>? ??
         const [];
 

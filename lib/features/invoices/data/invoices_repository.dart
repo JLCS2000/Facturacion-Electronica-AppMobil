@@ -1,4 +1,3 @@
-
 import 'dart:io';
 
 import 'package:dio/dio.dart' show CancelToken;
@@ -37,16 +36,11 @@ class InvoicesRepository {
     final data = await _auth.authenticatedRequest(
       'GET',
       '/facturas',
-      queryParameters: {
-        'pagina': pagina,
-        'por_pagina': porPagina,
-      },
+      queryParameters: {'pagina': pagina, 'por_pagina': porPagina},
     );
 
     if (data['ok'] != true) {
-      throw const ApiException(
-        'La respuesta del servidor no indicó éxito.',
-      );
+      throw const ApiException('La respuesta del servidor no indicó éxito.');
     }
 
     final rawFacturas = data['facturas'];
@@ -94,32 +88,22 @@ class InvoicesRepository {
   }
 
   // Listado utilizado por la implementación de integracion.
-  Future<InvoicePage> list({
-    required int page,
-    int pageSize = 50,
-  }) async {
+  Future<InvoicePage> list({required int page, int pageSize = 50}) async {
     final data = await _auth.authenticatedRequest(
       'GET',
       '/facturas',
-      queryParameters: {
-        'pagina': page,
-        'por_pagina': pageSize,
-      },
+      queryParameters: {'pagina': page, 'por_pagina': pageSize},
     );
 
     final rawInvoices = data['facturas'];
     if (rawInvoices is! List) {
-      throw const ApiException(
-        'La respuesta no incluye la lista de facturas.',
-      );
+      throw const ApiException('La respuesta no incluye la lista de facturas.');
     }
 
     final invoices = rawInvoices
         .map((item) {
           if (item is! Map<String, dynamic>) {
-            throw const ApiException(
-              'La lista contiene una factura inválida.',
-            );
+            throw const ApiException('La lista contiene una factura inválida.');
           }
           return InvoiceSummary.fromJson(item);
         })
@@ -129,9 +113,7 @@ class InvoicesRepository {
     final returnedPage = data['pagina'];
 
     if (total is! num || returnedPage is! num) {
-      throw const ApiException(
-        'La paginación de facturas no es válida.',
-      );
+      throw const ApiException('La paginación de facturas no es válida.');
     }
 
     return InvoicePage(
@@ -143,10 +125,7 @@ class InvoicesRepository {
 
   // Consultar el detalle de una factura.
   Future<Factura> obtenerDetalle(String id) async {
-    final data = await _auth.authenticatedRequest(
-      'GET',
-      '/facturas/$id',
-    );
+    final data = await _auth.authenticatedRequest('GET', '/facturas/$id');
 
     if (data['ok'] != true) {
       throw const ApiException(
@@ -180,10 +159,7 @@ class InvoicesRepository {
       );
     }
 
-    if (bytes[0] != 37 ||
-        bytes[1] != 80 ||
-        bytes[2] != 68 ||
-        bytes[3] != 70) {
+    if (bytes[0] != 37 || bytes[1] != 80 || bytes[2] != 68 || bytes[3] != 70) {
       throw const ApiException(
         'El archivo descargado no tiene un formato PDF válido.',
       );
@@ -211,9 +187,7 @@ class InvoicesRepository {
   }
 
   // Consultar los adjuntos de una factura.
-  Future<List<InvoiceAttachment>> listAttachments(
-    String invoiceId,
-  ) async {
+  Future<List<InvoiceAttachment>> listAttachments(String invoiceId) async {
     final data = await _auth.authenticatedRequest(
       'GET',
       '/facturas/${Uri.encodeComponent(invoiceId)}/adjuntos',
@@ -221,17 +195,13 @@ class InvoicesRepository {
 
     final rawAttachments = data['adjuntos'];
     if (rawAttachments is! List) {
-      throw const ApiException(
-        'La respuesta no incluye los adjuntos.',
-      );
+      throw const ApiException('La respuesta no incluye los adjuntos.');
     }
 
     return rawAttachments
         .map((item) {
           if (item is! Map<String, dynamic>) {
-            throw const ApiException(
-              'La lista contiene un adjunto inválido.',
-            );
+            throw const ApiException('La lista contiene un adjunto inválido.');
           }
           return InvoiceAttachment.fromJson(item);
         })
@@ -254,19 +224,14 @@ class InvoicesRepository {
       filePath: filePath,
       fileName: fileName,
       mimeType: mimeType,
-      fields: {
-        'categoria': 'foto',
-        'descripcion': description,
-      },
+      fields: {'categoria': 'foto', 'descripcion': description},
       onSendProgress: onSendProgress,
       cancelToken: cancelToken,
     );
 
     final rawAttachment = data['adjunto'];
     if (rawAttachment is! Map<String, dynamic>) {
-      throw const ApiException(
-        'El servidor no confirmó el adjunto.',
-      );
+      throw const ApiException('El servidor no confirmó el adjunto.');
     }
 
     return InvoiceAttachment.fromJson(rawAttachment);

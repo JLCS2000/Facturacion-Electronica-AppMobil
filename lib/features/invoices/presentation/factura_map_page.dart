@@ -48,6 +48,10 @@ class _FacturaMapPageState extends State<FacturaMapPage> {
       body: SafeArea(
         child: Column(
           children: [
+            const Padding(
+              padding: EdgeInsets.fromLTRB(16, 12, 16, 0),
+              child: Text('Solo se muestran las facturas de la página actual.'),
+            ),
             Padding(
               padding: const EdgeInsets.all(16),
               child: Row(
@@ -70,8 +74,7 @@ class _FacturaMapPageState extends State<FacturaMapPage> {
                   ? const CatalogFeedback(
                       icon: Icons.location_off_outlined,
                       title: 'Sin ubicaciones disponibles',
-                      message:
-                          'Ninguna de las facturas cargadas registra coordenadas geográficas válidas.',
+                      message: 'Ninguna de las facturas cargadas registra coordenadas geográficas válidas.',
                     )
                   : Stack(
                       children: [
@@ -85,38 +88,39 @@ class _FacturaMapPageState extends State<FacturaMapPage> {
                           ),
                           children: [
                             TileLayer(
-                              urlTemplate:
-                                  'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                              urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
                               userAgentPackageName: 'com.example.face_app',
                               tileProvider:
                                   widget.tileProvider ?? NetworkTileProvider(),
                             ),
                             MarkerLayer(
-                              markers: facturasConUbicacion.map((f) {
-                                final lat = f.ubicacion!.latitud;
-                                final lng = f.ubicacion!.longitud;
-                                final seleccionada =
-                                    _facturaSeleccionada?.id == f.id;
-                                return Marker(
-                                  point: LatLng(lat, lng),
-                                  width: 40,
-                                  height: 40,
-                                  child: GestureDetector(
-                                    onTap: () {
-                                      setState(() {
-                                        _facturaSeleccionada = f;
-                                      });
-                                    },
-                                    child: Icon(
-                                      Icons.location_pin,
-                                      color: seleccionada
-                                          ? colors.secondary
-                                          : colors.primary,
-                                      size: 40,
-                                    ),
-                                  ),
-                                );
-                              }).toList(growable: false),
+                              markers: facturasConUbicacion
+                                  .map((f) {
+                                    final lat = f.ubicacion!.latitud;
+                                    final lng = f.ubicacion!.longitud;
+                                    final seleccionada =
+                                        _facturaSeleccionada?.id == f.id;
+                                    return Marker(
+                                      point: LatLng(lat, lng),
+                                      width: 40,
+                                      height: 40,
+                                      child: GestureDetector(
+                                        onTap: () {
+                                          setState(() {
+                                            _facturaSeleccionada = f;
+                                          });
+                                        },
+                                        child: Icon(
+                                          Icons.location_pin,
+                                          color: seleccionada
+                                              ? colors.secondary
+                                              : colors.primary,
+                                          size: 40,
+                                        ),
+                                      ),
+                                    );
+                                  })
+                                  .toList(growable: false),
                             ),
                           ],
                         ),
@@ -139,8 +143,8 @@ class _FacturaMapPageState extends State<FacturaMapPage> {
                                               : 'Sin NCF',
                                           style: theme.textTheme.titleSmall
                                               ?.copyWith(
-                                            fontWeight: FontWeight.bold,
-                                          ),
+                                                fontWeight: FontWeight.bold,
+                                              ),
                                         ),
                                       ),
                                       IconButton(

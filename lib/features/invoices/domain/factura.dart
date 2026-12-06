@@ -66,16 +66,22 @@ class Factura {
       throw const FormatException('El campo uid debe ser una cadena de texto.');
     }
     if (json['tipo_ecf'] != null && json['tipo_ecf'] is! String) {
-      throw const FormatException('El campo tipo_ecf debe ser una cadena de texto.');
+      throw const FormatException(
+        'El campo tipo_ecf debe ser una cadena de texto.',
+      );
     }
     if (json['ncf'] != null && json['ncf'] is! String) {
       throw const FormatException('El campo ncf debe ser una cadena de texto.');
     }
     if (json['fecha_emision'] != null && json['fecha_emision'] is! String) {
-      throw const FormatException('El campo fecha_emision debe ser una cadena de texto.');
+      throw const FormatException(
+        'El campo fecha_emision debe ser una cadena de texto.',
+      );
     }
     if (json['estado_dgii'] != null && json['estado_dgii'] is! String) {
-      throw const FormatException('El campo estado_dgii debe ser una cadena de texto.');
+      throw const FormatException(
+        'El campo estado_dgii debe ser una cadena de texto.',
+      );
     }
     if (json['subtotal'] != null && json['subtotal'] is! num) {
       throw const FormatException('El campo subtotal debe ser numérico.');
@@ -96,19 +102,25 @@ class Factura {
       if (rawItems is! List<dynamic>) {
         throw const FormatException('El campo items no es una lista válida.');
       }
-      parsedItems = rawItems.map((item) {
-        if (item is! Map<String, dynamic>) {
-          throw const FormatException('Un elemento de items no tiene un formato válido.');
-        }
-        return DetalleFactura.fromJson(item);
-      }).toList(growable: false);
+      parsedItems = rawItems
+          .map((item) {
+            if (item is! Map<String, dynamic>) {
+              throw const FormatException(
+                'Un elemento de items no tiene un formato válido.',
+              );
+            }
+            return DetalleFactura.fromJson(item);
+          })
+          .toList(growable: false);
     }
 
     ReceptorFactura? parsedReceptor;
     final rawReceptor = json['receptor'];
     if (rawReceptor != null) {
       if (rawReceptor is! Map<String, dynamic>) {
-        throw const FormatException('El campo receptor no tiene un formato válido.');
+        throw const FormatException(
+          'El campo receptor no tiene un formato válido.',
+        );
       }
       parsedReceptor = ReceptorFactura.fromJson(rawReceptor);
     }

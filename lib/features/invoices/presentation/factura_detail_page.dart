@@ -150,9 +150,7 @@ class _FacturaDetailPageState extends State<FacturaDetailPage> {
           ],
         ],
       ),
-      body: SafeArea(
-        child: _buildBody(),
-      ),
+      body: SafeArea(child: _buildBody()),
     );
   }
 
@@ -212,9 +210,8 @@ class _FacturaDetailPageState extends State<FacturaDetailPage> {
                     Expanded(
                       child: Text(
                         f.ncf.isNotEmpty ? f.ncf : 'Sin NCF',
-                        style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                              fontWeight: FontWeight.bold,
-                            ),
+                        style: Theme.of(context).textTheme.titleMedium
+                            ?.copyWith(fontWeight: FontWeight.bold),
                       ),
                     ),
                     AppStatusBadge(
@@ -227,9 +224,9 @@ class _FacturaDetailPageState extends State<FacturaDetailPage> {
                 Text(
                   'Tipo e-CF: ${f.tipoEcf}${f.tipoNombre.isNotEmpty ? ' - ${f.tipoNombre}' : ''}',
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: Theme.of(context).colorScheme.primary,
-                        fontWeight: FontWeight.w500,
-                      ),
+                    color: Theme.of(context).colorScheme.primary,
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
                 const SizedBox(height: 4),
                 Text(
@@ -254,9 +251,8 @@ class _FacturaDetailPageState extends State<FacturaDetailPage> {
                     ),
                     child: Text(
                       'DGII: ${f.mensajeDgii}',
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            fontStyle: FontStyle.italic,
-                          ),
+                      style: Theme.of(context).textTheme.bodySmall
+                          ?.copyWith(fontStyle: FontStyle.italic),
                     ),
                   ),
                 ],
@@ -269,9 +265,8 @@ class _FacturaDetailPageState extends State<FacturaDetailPage> {
           if (f.receptor != null) ...[
             Text(
               'Receptor',
-              style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
+              style: Theme.of(context).textTheme.titleSmall
+                  ?.copyWith(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),
             AppCard(
@@ -280,16 +275,15 @@ class _FacturaDetailPageState extends State<FacturaDetailPage> {
                 children: [
                   Text(
                     f.receptor!.razonSocial,
-                    style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                          fontWeight: FontWeight.bold,
-                        ),
+                    style: Theme.of(context).textTheme.titleSmall
+                        ?.copyWith(fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     'RNC: ${f.receptor!.rnc}',
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: Theme.of(context).colorScheme.primary,
-                        ),
+                      color: Theme.of(context).colorScheme.primary,
+                    ),
                   ),
                   if (f.receptor!.direccion.isNotEmpty) ...[
                     const SizedBox(height: 2),
@@ -307,9 +301,8 @@ class _FacturaDetailPageState extends State<FacturaDetailPage> {
           // Partidas / Items
           Text(
             'Partidas (${f.items.length})',
-            style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                  fontWeight: FontWeight.bold,
-                ),
+            style: Theme.of(context).textTheme.titleSmall
+                ?.copyWith(fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 8),
           if (f.items.isEmpty)
@@ -322,64 +315,61 @@ class _FacturaDetailPageState extends State<FacturaDetailPage> {
               ),
             )
           else
-            ...f.items.map((item) => Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: AppCard(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Expanded(
-                              child: Text(
-                                item.descripcion,
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .titleSmall
-                                    ?.copyWith(fontWeight: FontWeight.bold),
-                              ),
-                            ),
-                            Text(
-                              'RD\$ ${item.subtotal.toStringAsFixed(2)}',
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .titleSmall
+            ...f.items.map(
+              (item) => Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: AppCard(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              item.descripcion,
+                              style: Theme.of(context).textTheme.titleSmall
                                   ?.copyWith(fontWeight: FontWeight.bold),
                             ),
-                          ],
-                        ),
-                        const SizedBox(height: 6),
-                        Row(
-                          children: [
+                          ),
+                          Text(
+                            'RD\$ ${item.subtotal.toStringAsFixed(2)}',
+                            style: Theme.of(context).textTheme.titleSmall
+                                ?.copyWith(fontWeight: FontWeight.bold),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 6),
+                      Row(
+                        children: [
+                          Text(
+                            'Cant: ${item.cantidad} × RD\$ ${item.precioUnitario.toStringAsFixed(2)}',
+                            style: Theme.of(context).textTheme.bodySmall,
+                          ),
+                          const Spacer(),
+                          if (item.descuento > 0)
                             Text(
-                              'Cant: ${item.cantidad} × RD\$ ${item.precioUnitario.toStringAsFixed(2)}',
+                              'Desc: RD\$ ${item.descuento.toStringAsFixed(2)}',
                               style: Theme.of(context).textTheme.bodySmall,
                             ),
-                            const Spacer(),
-                            if (item.descuento > 0)
-                              Text(
-                                'Desc: RD\$ ${item.descuento.toStringAsFixed(2)}',
-                                style: Theme.of(context).textTheme.bodySmall,
-                              ),
-                          ],
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          'ITBIS (${item.tasaItbis}%): RD\$ ${item.itbis.toStringAsFixed(2)}',
-                          style: Theme.of(context).textTheme.bodySmall,
-                        ),
-                      ],
-                    ),
+                        ],
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        'ITBIS (${item.tasaItbis}%): RD\$ ${item.itbis.toStringAsFixed(2)}',
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                    ],
                   ),
-                )),
+                ),
+              ),
+            ),
           const SizedBox(height: 16),
 
           // Resumen Económico
           Text(
             'Resumen económico',
-            style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                  fontWeight: FontWeight.bold,
-                ),
+            style: Theme.of(context).textTheme.titleSmall
+                ?.copyWith(fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 8),
           AppCard(
@@ -431,9 +421,9 @@ class _RowResumen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final style = Theme.of(context).textTheme.bodyMedium?.copyWith(
-          fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
-          color: isBold ? Theme.of(context).colorScheme.primary : null,
-        );
+      fontWeight: isBold ? FontWeight.bold : FontWeight.normal,
+      color: isBold ? Theme.of(context).colorScheme.primary : null,
+    );
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [

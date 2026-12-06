@@ -44,7 +44,9 @@ void main() {
                   data: {
                     'ok': true,
                     'token': 't-1',
-                    'expira': DateTime.now().add(const Duration(hours: 1)).toIso8601String(),
+                    'expira': DateTime.now()
+                        .add(const Duration(hours: 1))
+                        .toIso8601String(),
                     'debe_cambiar_clave': false,
                   },
                 ),
@@ -72,7 +74,7 @@ void main() {
                         'direccion': 'Av. Test #1',
                       },
                       'items': [],
-                    }
+                    },
                   },
                 ),
               );
@@ -102,9 +104,9 @@ void main() {
                           'tasa_itbis': 18,
                           'itbis': 90.0,
                           'subtotal': 500.0,
-                        }
+                        },
                       ],
-                    }
+                    },
                   },
                 ),
               );
@@ -125,7 +127,7 @@ void main() {
                       'total': 0.0,
                       'estado_dgii': 'enviado',
                       'items': [],
-                    }
+                    },
                   },
                 ),
               );
@@ -159,7 +161,7 @@ void main() {
                         'total': 118.0,
                         'estado_dgii': 'aceptado',
                         'items': [],
-                      }
+                      },
                     },
                   ),
                 );
@@ -180,7 +182,9 @@ void main() {
       dio.close();
     });
 
-    testWidgets('1. Aparece el indicador de carga al abrir la pantalla', (tester) async {
+    testWidgets('1. Aparece el indicador de carga al abrir la pantalla', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         MaterialApp(
           home: FacturaDetailPage(auth: auth, facturaId: 'f_success'),
@@ -193,68 +197,80 @@ void main() {
       await tester.pumpAndSettle();
     });
 
-    testWidgets('2. Tras respuesta exitosa se muestra NCF, estado DGII, receptor y resumen', (tester) async {
-      await tester.pumpWidget(
-        MaterialApp(
-          home: FacturaDetailPage(auth: auth, facturaId: 'f_success'),
-        ),
-      );
+    testWidgets(
+      '2. Tras respuesta exitosa se muestra NCF, estado DGII, receptor y resumen',
+      (tester) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            home: FacturaDetailPage(auth: auth, facturaId: 'f_success'),
+          ),
+        );
 
-      await tester.pumpAndSettle();
+        await tester.pumpAndSettle();
 
-      expect(find.text('E310000000002'), findsOneWidget);
-      expect(find.text('ACEPTADO'), findsOneWidget);
-      expect(find.text('Cliente Test SRL'), findsOneWidget);
-      expect(find.text('RD\$ 1000.00'), findsOneWidget);
-      expect(find.text('RD\$ 1180.00'), findsOneWidget);
-    });
+        expect(find.text('E310000000002'), findsOneWidget);
+        expect(find.text('ACEPTADO'), findsOneWidget);
+        expect(find.text('Cliente Test SRL'), findsOneWidget);
+        expect(find.text('RD\$ 1000.00'), findsOneWidget);
+        expect(find.text('RD\$ 1180.00'), findsOneWidget);
+      },
+    );
 
-    testWidgets('3. Se muestran las partidas con su descripción, cantidad, precio e ITBIS', (tester) async {
-      await tester.pumpWidget(
-        MaterialApp(
-          home: FacturaDetailPage(auth: auth, facturaId: 'f_items'),
-        ),
-      );
+    testWidgets(
+      '3. Se muestran las partidas con su descripción, cantidad, precio e ITBIS',
+      (tester) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            home: FacturaDetailPage(auth: auth, facturaId: 'f_items'),
+          ),
+        );
 
-      await tester.pumpAndSettle();
+        await tester.pumpAndSettle();
 
-      expect(find.text('Producto de prueba'), findsOneWidget);
-      expect(find.text('Cant: 1.0 × RD\$ 500.00'), findsOneWidget);
-      expect(find.text('ITBIS (18%): RD\$ 90.00'), findsOneWidget);
-    });
+        expect(find.text('Producto de prueba'), findsOneWidget);
+        expect(find.text('Cant: 1.0 × RD\$ 500.00'), findsOneWidget);
+        expect(find.text('ITBIS (18%): RD\$ 90.00'), findsOneWidget);
+      },
+    );
 
-    testWidgets('4. Cuando items está vacío aparece el mensaje de sin partidas', (tester) async {
-      await tester.pumpWidget(
-        MaterialApp(
-          home: FacturaDetailPage(auth: auth, facturaId: 'f_empty_items'),
-        ),
-      );
+    testWidgets(
+      '4. Cuando items está vacío aparece el mensaje de sin partidas',
+      (tester) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            home: FacturaDetailPage(auth: auth, facturaId: 'f_empty_items'),
+          ),
+        );
 
-      await tester.pumpAndSettle();
+        await tester.pumpAndSettle();
 
-      expect(find.text('Esta factura no registra partidas.'), findsOneWidget);
-    });
+        expect(find.text('Esta factura no registra partidas.'), findsOneWidget);
+      },
+    );
 
-    testWidgets('5 y 6. Aparece error y botón Reintentar, y al pulsar se reintenta', (tester) async {
-      failDetails = true;
+    testWidgets(
+      '5 y 6. Aparece error y botón Reintentar, y al pulsar se reintenta',
+      (tester) async {
+        failDetails = true;
 
-      await tester.pumpWidget(
-        MaterialApp(
-          home: FacturaDetailPage(auth: auth, facturaId: 'f_error'),
-        ),
-      );
+        await tester.pumpWidget(
+          MaterialApp(
+            home: FacturaDetailPage(auth: auth, facturaId: 'f_error'),
+          ),
+        );
 
-      await tester.pumpAndSettle();
+        await tester.pumpAndSettle();
 
-      expect(find.text('No se pudo cargar la factura'), findsOneWidget);
-      expect(find.text('Reintentar'), findsOneWidget);
+        expect(find.text('No se pudo cargar la factura'), findsOneWidget);
+        expect(find.text('Reintentar'), findsOneWidget);
 
-      failDetails = false;
+        failDetails = false;
 
-      await tester.tap(find.text('Reintentar'));
-      await tester.pumpAndSettle();
+        await tester.tap(find.text('Reintentar'));
+        await tester.pumpAndSettle();
 
-      expect(find.text('E310000000004'), findsOneWidget);
-    });
+        expect(find.text('E310000000004'), findsOneWidget);
+      },
+    );
   });
 }

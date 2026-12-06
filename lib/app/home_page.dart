@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 import '../core/widgets/app_card.dart';
@@ -357,12 +356,12 @@ class _Metric extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(label, style: Theme.of(context).textTheme.bodySmall),
-          Text('—', style: Theme.of(context).textTheme.titleSmall),
-        ],
-      );
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text(label, style: Theme.of(context).textTheme.bodySmall),
+      Text('—', style: Theme.of(context).textTheme.titleSmall),
+    ],
+  );
 }
 
 class _QuickAccess extends StatelessWidget {

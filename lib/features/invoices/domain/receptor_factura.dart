@@ -14,10 +14,14 @@ class ReceptorFactura {
       throw const FormatException('El campo rnc debe ser una cadena de texto.');
     }
     if (json['razon_social'] != null && json['razon_social'] is! String) {
-      throw const FormatException('El campo razon_social debe ser una cadena de texto.');
+      throw const FormatException(
+        'El campo razon_social debe ser una cadena de texto.',
+      );
     }
     if (json['direccion'] != null && json['direccion'] is! String) {
-      throw const FormatException('El campo direccion debe ser una cadena de texto.');
+      throw const FormatException(
+        'El campo direccion debe ser una cadena de texto.',
+      );
     }
 
     return ReceptorFactura(

@@ -8,10 +8,7 @@ class DashboardRepository {
   final AuthController _auth;
 
   Future<Estadisticas> obtenerEstadisticas() async {
-    final data = await _auth.authenticatedRequest(
-      'GET',
-      '/estadisticas',
-    );
+    final data = await _auth.authenticatedRequest('GET', '/estadisticas');
 
     if (data['ok'] != true) {
       throw const ApiException(

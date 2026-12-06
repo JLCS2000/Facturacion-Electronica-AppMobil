@@ -24,13 +24,17 @@ class DetalleFactura {
       throw const FormatException('El campo linea debe ser numérico.');
     }
     if (json['descripcion'] != null && json['descripcion'] is! String) {
-      throw const FormatException('El campo descripcion debe ser una cadena de texto.');
+      throw const FormatException(
+        'El campo descripcion debe ser una cadena de texto.',
+      );
     }
     if (json['cantidad'] != null && json['cantidad'] is! num) {
       throw const FormatException('El campo cantidad debe ser numérico.');
     }
     if (json['precio_unitario'] != null && json['precio_unitario'] is! num) {
-      throw const FormatException('El campo precio_unitario debe ser numérico.');
+      throw const FormatException(
+        'El campo precio_unitario debe ser numérico.',
+      );
     }
     if (json['descuento'] != null && json['descuento'] is! num) {
       throw const FormatException('El campo descuento debe ser numérico.');

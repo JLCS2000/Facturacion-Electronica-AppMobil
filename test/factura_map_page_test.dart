@@ -25,52 +25,78 @@ class MemoryStore implements SessionStore {
 
 void main() {
   group('SCRUM-27: UbicacionFactura y FacturaMapPage', () {
-    test('UbicacionFactura.fromJson parsea correctamente coordenadas válidas', () {
-      final json = {'latitud': 18.4861, 'longitud': -69.9312};
-      final ubicacion = UbicacionFactura.fromJson(json);
-      expect(ubicacion, isNotNull);
-      expect(ubicacion!.latitud, 18.4861);
-      expect(ubicacion.longitud, -69.9312);
-    });
+    test(
+      'UbicacionFactura.fromJson parsea correctamente coordenadas válidas',
+      () {
+        final json = {'latitud': 18.4861, 'longitud': -69.9312};
+        final ubicacion = UbicacionFactura.fromJson(json);
+        expect(ubicacion, isNotNull);
+        expect(ubicacion!.latitud, 18.4861);
+        expect(ubicacion.longitud, -69.9312);
+      },
+    );
 
-    test('UbicacionFactura.fromJson rechaza coordenadas fuera de rango o nulas', () {
-      expect(UbicacionFactura.fromJson({'latitud': 91.0, 'longitud': 0.0}), isNull);
-      expect(UbicacionFactura.fromJson({'latitud': 0.0, 'longitud': 181.0}), isNull);
-      expect(UbicacionFactura.fromJson(null), isNull);
-      expect(UbicacionFactura.fromJson({'latitud': 'invalido'}), isNull);
-    });
+    test(
+      'UbicacionFactura.fromJson rechaza coordenadas fuera de rango o nulas',
+      () {
+        expect(
+          UbicacionFactura.fromJson({'latitud': 91.0, 'longitud': 0.0}),
+          isNull,
+        );
+        expect(
+          UbicacionFactura.fromJson({'latitud': 0.0, 'longitud': 181.0}),
+          isNull,
+        );
+        expect(UbicacionFactura.fromJson(null), isNull);
+        expect(UbicacionFactura.fromJson({'latitud': 'invalido'}), isNull);
+      },
+    );
 
-    testWidgets('FacturaMapPage muestra estado vacío cuando no hay ubicaciones', (tester) async {
-      final dio = Dio(BaseOptions(baseUrl: 'https://example.test/apix'));
-      final api = ApiClient(baseUrl: 'https://example.test/apix', dio: dio);
-      final store = MemoryStore();
-      final auth = AuthController(api: api, store: store, enrollment: '20242485');
+    testWidgets(
+      'FacturaMapPage muestra estado vacío cuando no hay ubicaciones',
+      (tester) async {
+        final dio = Dio(BaseOptions(baseUrl: 'https://example.test/apix'));
+        final api = ApiClient(baseUrl: 'https://example.test/apix', dio: dio);
+        final store = MemoryStore();
+        final auth = AuthController(
+          api: api,
+          store: store,
+          enrollment: '20242485',
+        );
 
-      final facturaSinUbicacion = Factura(
-        id: 'f1',
-        uid: 'u1',
-        tipoEcf: '31',
-        tipoNombre: 'Factura',
-        ncf: 'E310000000001',
-        fechaEmision: '2026-12-03',
-        subtotal: 100.0,
-        totalItbis: 18.0,
-        total: 118.0,
-        estadoDgii: 'aceptado',
-        ubicacion: null,
-      );
+        final facturaSinUbicacion = Factura(
+          id: 'f1',
+          uid: 'u1',
+          tipoEcf: '31',
+          tipoNombre: 'Factura',
+          ncf: 'E310000000001',
+          fechaEmision: '2026-12-03',
+          subtotal: 100.0,
+          totalItbis: 18.0,
+          total: 118.0,
+          estadoDgii: 'aceptado',
+          ubicacion: null,
+        );
 
-      await tester.pumpWidget(
-        MaterialApp(
-          home: FacturaMapPage(auth: auth, facturas: [facturaSinUbicacion]),
-        ),
-      );
+        await tester.pumpWidget(
+          MaterialApp(
+            home: FacturaMapPage(auth: auth, facturas: [facturaSinUbicacion]),
+          ),
+        );
 
-      expect(find.text('Sin ubicaciones disponibles'), findsOneWidget);
-      expect(find.text('0 de 1 con ubicación (1 sin coordenadas)'), findsOneWidget);
+        expect(find.text('Sin ubicaciones disponibles'), findsOneWidget);
+        expect(
+          find.text('Solo se muestran las facturas de la página actual.'),
+          findsOneWidget,
+        );
+        expect(
+          find.text('0 de 1 con ubicación (1 sin coordenadas)'),
+          findsOneWidget,
+        );
 
-      auth.dispose();
-      dio.close();
-    });
+        auth.dispose();
+        dio.close();
+      },
+    );
   });
 }

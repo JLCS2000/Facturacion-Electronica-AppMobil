@@ -1,13 +1,12 @@
-
 import 'package:flutter/material.dart';
 
 import '../../../core/widgets/app_card.dart';
 import '../../../core/widgets/app_status_badge.dart';
 import '../../../core/widgets/catalog_feedback.dart';
-import '../../../core/widgets/module_placeholder.dart';
 import '../../../core/widgets/pagination_bar.dart';
 import '../../auth/data/auth_controller.dart';
 import '../../clients/presentation/clients_page.dart';
+import '../../community/presentation/community_home_page.dart';
 import '../../products/presentation/products_page.dart';
 import '../data/invoices_controller.dart';
 import '../data/invoices_repository.dart';
@@ -56,6 +55,7 @@ class _InvoicesPageState extends State<InvoicesPage> {
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
                 child: Row(
                   children: [
+                    const BackButton(),
                     Container(
                       width: 48,
                       height: 48,
@@ -135,10 +135,7 @@ class _InvoicesPageState extends State<InvoicesPage> {
             icon: Icon(Icons.inventory_2_outlined),
             label: 'Productos',
           ),
-          NavigationDestination(
-            icon: Icon(Icons.menu),
-            label: 'Más',
-          ),
+          NavigationDestination(icon: Icon(Icons.menu), label: 'Más'),
         ],
       ),
     );
@@ -197,10 +194,7 @@ class _InvoicesPageState extends State<InvoicesPage> {
 
           final factura = c.items[index];
 
-          return _FacturaCard(
-            factura: factura,
-            auth: widget.auth,
-          );
+          return _FacturaCard(factura: factura, auth: widget.auth);
         },
       ),
     );
@@ -210,7 +204,7 @@ class _InvoicesPageState extends State<InvoicesPage> {
     if (index == 1) return;
 
     if (index == 0) {
-      Navigator.of(context).pop();
+      Navigator.of(context).popUntil((route) => route.isFirst);
       return;
     }
 
@@ -219,7 +213,7 @@ class _InvoicesPageState extends State<InvoicesPage> {
         builder: (_) => switch (index) {
           2 => ClientsPage(auth: widget.auth),
           3 => ProductsPage(auth: widget.auth),
-          _ => const ModulePlaceholder(title: 'Perfil y comunidad'),
+          _ => CommunityHomePage(auth: widget.auth),
         },
       ),
     );
@@ -227,10 +221,7 @@ class _InvoicesPageState extends State<InvoicesPage> {
 }
 
 class _FacturaCard extends StatelessWidget {
-  const _FacturaCard({
-    required this.factura,
-    required this.auth,
-  });
+  const _FacturaCard({required this.factura, required this.auth});
 
   final Factura factura;
   final AuthController auth;
@@ -238,10 +229,7 @@ class _FacturaCard extends StatelessWidget {
   void _abrirDetalle(BuildContext context) {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => FacturaDetailPage(
-          auth: auth,
-          facturaId: factura.id,
-        ),
+        builder: (_) => FacturaDetailPage(auth: auth, facturaId: factura.id),
       ),
     );
   }
@@ -258,10 +246,7 @@ class _FacturaCard extends StatelessWidget {
 
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => InvoiceAttachmentsPage(
-          auth: auth,
-          invoice: invoice,
-        ),
+        builder: (_) => InvoiceAttachmentsPage(auth: auth, invoice: invoice),
       ),
     );
   }
