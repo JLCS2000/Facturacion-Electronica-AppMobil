@@ -1,8 +1,7 @@
-/// Aritmética monetaria con enteros para evitar errores de coma flotante.
-///
-/// Los importes se manejan en centavos de RD$ y las cantidades en milésimas.
-/// El redondeo es "mitad hacia arriba". Es una estimación local: el servidor
-/// (`POST /facturas/calcular`) es quien manda y se contrasta con este valor.
+// Aritmética monetaria con enteros para evitar errores de coma flotante.
+// Los importes se manejan en centavos de RD$ y las cantidades en milésimas.
+// El redondeo es "mitad hacia arriba". Es una estimación local: el servidor
+// (`POST /facturas/calcular`) es quien manda y se contrasta con este valor.
 
 /// Convierte texto como `1250.5` o `1,250.50` a centavos; `null` si no es válido.
 int? parseCents(String input) => _parseScaled(input, 2);

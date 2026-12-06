@@ -73,11 +73,9 @@ class EmissionRequest {
   /// Identificador estable del intento; evita duplicados al reintentar.
   final String? uid;
 
-  /// CONTRATO A VERIFICAR en Swagger (`FacturaNueva`): `tipo_ecf` (¿entero o
-  /// texto?), `cliente_id`, `items`, `latitud`, `longitud` y `uid`.
   Map<String, dynamic> toJson({bool includeUid = true}) => {
-    'tipo_ecf': tipo.code,
-    if (clienteId != null) 'cliente_id': int.tryParse(clienteId!) ?? clienteId,
+    'tipo_ecf': tipo.code.toString(),
+    if (clienteId != null) 'cliente_id': clienteId,
     'items': [for (final item in items) item.toJson()],
     if (latitud != null) 'latitud': latitud,
     if (longitud != null) 'longitud': longitud,

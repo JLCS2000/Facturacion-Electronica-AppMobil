@@ -69,8 +69,7 @@ class EmissionItem {
   /// `descripcion`, `cantidad`, `precio_unitario`, `tasa_itbis`, `descuento`
   /// y que `descuento` sea un importe en RD$ (no un porcentaje).
   Map<String, dynamic> toJson() => {
-    if (productoId != null)
-      'producto_id': int.tryParse(productoId!) ?? productoId,
+    if (productoId != null) 'producto_id': productoId,
     'descripcion': descripcion,
     'cantidad': cantidadMillis / 1000,
     'precio_unitario': precioCents / 100,

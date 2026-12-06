@@ -80,6 +80,7 @@ Future<EmissionController> _ready(_FakeGateway gateway) async {
   c.setTipo(EcfType.consumo);
   c.addProducto(_producto());
   await c.obtenerUbicacion();
+  await c.calcular();
   return c;
 }
 
@@ -169,6 +170,32 @@ void main() {
   });
 
   group('cálculo', () {
+    test('no emite sin calcular o después de modificar la factura', () async {
+      final gateway = _FakeGateway();
+      final c = _controller(gateway)
+        ..setTipo(EcfType.consumo)
+        ..addProducto(_producto());
+      await c.obtenerUbicacion();
+      expect(c.puedeEmitir, isFalse);
+      await c.emitir();
+      expect(gateway.emitUids, isEmpty);
+      await c.calcular();
+      expect(c.puedeEmitir, isTrue);
+      c.addProducto(_producto(id: '2'));
+      expect(c.puedeEmitir, isFalse);
+      c.dispose();
+    });
+
+    test('serializa los tipos e identificadores como texto', () {
+      final request = EmissionRequest(
+        tipo: EcfType.creditoFiscal,
+        clienteId: '001',
+        items: [EmissionItem.fromProducto(_producto(id: '002'))],
+      ).toJson();
+      expect(request['tipo_ecf'], '31');
+      expect(request['cliente_id'], '001');
+      expect((request['items'] as List).single['producto_id'], '002');
+    });
     test('contrasta con el servidor', () async {
       final c = await _ready(_FakeGateway());
       await c.calcular();

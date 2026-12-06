@@ -1,3 +1,6 @@
+// Los parámetros públicos gateway y location inicializan campos privados.
+// ignore_for_file: prefer_initializing_formals
+
 import 'dart:async';
 import 'dart:math';
 
@@ -243,6 +246,11 @@ class EmissionController extends ChangeNotifier {
       canEdit &&
       validar().isEmpty &&
       _ubicacion != null &&
+      !_calculando &&
+      _calculo != null &&
+      _calculo!.subtotalCents != null &&
+      _calculo!.itbisCents != null &&
+      _calculo!.totalCents != null &&
       _calculo?.validaParaEmitir != false;
 
   // ------------------------------------------------------------------
@@ -315,6 +323,13 @@ class EmissionController extends ChangeNotifier {
     }
     if (_ubicacion == null) {
       _errorMessage = 'Obtén tu ubicación antes de emitir.';
+      _notify();
+      return;
+    }
+
+    if (_phase == EmissionPhase.editing && !puedeEmitir) {
+      _errorMessage =
+          'Calcula y valida los totales con el servidor antes de emitir.';
       _notify();
       return;
     }

@@ -88,6 +88,18 @@ void main() {
         await tester.tap(find.text('Facturas'));
         await tester.pumpAndSettle();
         expect(find.byType(InvoicesPage), findsOneWidget);
+        await tester.tap(find.text('Más'));
+        await tester.pumpAndSettle();
+        expect(find.byType(CommunityHomePage), findsOneWidget);
+        await tester.pageBack();
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Inicio'));
+        await tester.pumpAndSettle();
+        expect(find.byType(HomePage), findsOneWidget);
+        await tester.tap(find.text('Clientes').first);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Facturas'));
+        await tester.pumpAndSettle();
         await tester.pageBack();
         await tester.pumpAndSettle();
         await tester.tap(find.text('Más'));
