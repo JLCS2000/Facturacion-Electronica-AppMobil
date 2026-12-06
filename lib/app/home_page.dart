@@ -6,6 +6,7 @@ import '../features/auth/data/auth_controller.dart';
 import '../features/auth/presentation/auth_page.dart';
 import '../features/clients/presentation/clients_page.dart';
 import '../features/community/presentation/community_home_page.dart';
+import '../features/invoices/presentation/emission_page.dart';
 import '../features/invoices/presentation/invoices_page.dart';
 import '../features/products/presentation/products_page.dart';
 
@@ -20,6 +21,7 @@ class HomePage extends StatelessWidget {
         builder: (_) => switch (name) {
           'Clientes' => ClientsPage(auth: auth),
           'Productos' => ProductsPage(auth: auth),
+          'Emitir factura' => EmissionPage(auth: auth),
           'Mis facturas' => InvoicesPage(auth: auth),
           'Perfil y comunidad' => CommunityHomePage(auth: auth),
           _ => ModulePlaceholder(title: name),
