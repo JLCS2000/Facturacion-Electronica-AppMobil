@@ -11,6 +11,7 @@ import 'package:face_app/features/invoices/domain/emission_request.dart';
 import 'package:face_app/features/invoices/domain/emission_responses.dart';
 import 'package:face_app/features/products/domain/producto.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:geocoding/geocoding.dart' show Placemark;
 
 class _FakeLocation implements LocationService {
   _FakeLocation(this.result);
@@ -120,6 +121,38 @@ void main() {
     test('sin partidas no se puede emitir', () {
       final c = _controller(_FakeGateway())..setTipo(EcfType.consumo);
       expect(c.validar(), contains('Agrega al menos una partida.'));
+    });
+
+    test('la ubicación muestra el lugar y conserva las coordenadas', () async {
+      final c = _controller(
+        _FakeGateway(),
+        location: const LocationFound(
+          18.48,
+          -69.93,
+          lugar: 'Av. Winston Churchill, Piantini, Santo Domingo',
+        ),
+      );
+      await c.obtenerUbicacion();
+      expect(
+        c.ubicacion?.lugar,
+        'Av. Winston Churchill, Piantini, Santo Domingo',
+      );
+      expect(c.ubicacion?.latitud, 18.48);
+    });
+
+    test('describirLugar arma el texto sin vacíos ni repetidos', () {
+      expect(
+        describirLugar(
+          Placemark(
+            street: 'Calle El Conde 5',
+            subLocality: 'Zona Colonial',
+            locality: 'Santo Domingo',
+            administrativeArea: 'Santo Domingo',
+          ),
+        ),
+        'Calle El Conde 5, Zona Colonial, Santo Domingo',
+      );
+      expect(describirLugar(Placemark(street: ' ', locality: '')), isNull);
     });
 
     test('sin ubicación no se emite', () async {

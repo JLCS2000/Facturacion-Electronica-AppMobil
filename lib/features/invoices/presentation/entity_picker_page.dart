@@ -18,8 +18,14 @@ class EntityPickerPage<T> extends StatefulWidget {
     required this.titleOf,
     required this.subtitleOf,
     this.enabledOf,
+    this.onCreate,
+    this.createLabel = 'Nuevo',
     super.key,
   });
+
+  /// Abre el formulario de alta; devuelve `true` si se guardó algo.
+  final Future<bool?> Function(BuildContext context)? onCreate;
+  final String createLabel;
 
   final String title;
   final CatalogFetcher<T> fetch;
@@ -52,16 +58,39 @@ class _EntityPickerPageState<T> extends State<EntityPickerPage<T>> {
   Future<PaginaCatalogo<T>> _load() =>
       widget.fetch(query: _search.text, pagina: 1, porPagina: 30);
 
+  // Cuerpo con llaves: setState no acepta un callback que devuelva Future.
+  void _reload() => setState(() {
+    _future = _load();
+  });
+
   void _onChanged(String _) {
     _debounce?.cancel();
     _debounce = Timer(const Duration(milliseconds: 400), () {
-      if (mounted) setState(() => _future = _load());
+      if (mounted) _reload();
     });
+  }
+
+  Future<void> _create() async {
+    final created = await widget.onCreate!(context);
+    if (created != true || !mounted) return;
+    _reload();
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Guardado. Tócalo en la lista para elegirlo.'),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: Text(widget.title)),
+    floatingActionButton: widget.onCreate == null
+        ? null
+        : FloatingActionButton.extended(
+            onPressed: _create,
+            icon: const Icon(Icons.add),
+            label: Text(widget.createLabel),
+          ),
     body: Column(
       children: [
         Padding(
@@ -94,7 +123,7 @@ class _EntityPickerPageState<T> extends State<EntityPickerPage<T>> {
                   message: error is ApiException
                       ? error.message
                       : 'Ocurrió un error inesperado.',
-                  onAction: () => setState(() => _future = _load()),
+                  onAction: _reload,
                 );
               }
               final items = snapshot.requireData.items;
@@ -106,7 +135,8 @@ class _EntityPickerPageState<T> extends State<EntityPickerPage<T>> {
                 );
               }
               return ListView.separated(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                // 88 abajo para que el botón flotante no tape el último.
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 88),
                 itemCount: items.length,
                 separatorBuilder: (_, _) => const SizedBox(height: 8),
                 itemBuilder: (context, index) {

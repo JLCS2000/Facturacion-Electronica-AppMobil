@@ -61,7 +61,7 @@ class EmissionController extends ChangeNotifier {
   EcfType? _tipo;
   Cliente? _cliente;
   final List<EmissionItem> _items = [];
-  ({double latitud, double longitud})? _ubicacion;
+  ({double latitud, double longitud, String? lugar})? _ubicacion;
 
   // ---- Cálculo del servidor ----
   InvoiceCalculation? _calculo;
@@ -89,7 +89,8 @@ class EmissionController extends ChangeNotifier {
   EcfType? get tipo => _tipo;
   Cliente? get cliente => _cliente;
   List<EmissionItem> get items => List.unmodifiable(_items);
-  ({double latitud, double longitud})? get ubicacion => _ubicacion;
+  ({double latitud, double longitud, String? lugar})? get ubicacion =>
+      _ubicacion;
   InvoiceCalculation? get calculo => _calculo;
   bool get calculando => _calculando;
   String? get calculoError => _calculoError;
@@ -280,8 +281,8 @@ class EmissionController extends ChangeNotifier {
     final result = await _location.current();
     _buscandoUbicacion = false;
     switch (result) {
-      case LocationFound(:final latitud, :final longitud):
-        _ubicacion = (latitud: latitud, longitud: longitud);
+      case LocationFound(:final latitud, :final longitud, :final lugar):
+        _ubicacion = (latitud: latitud, longitud: longitud, lugar: lugar);
       default:
         _ubicacion = null;
         _problemaUbicacion = result;

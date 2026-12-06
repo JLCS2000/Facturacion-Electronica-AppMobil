@@ -5,10 +5,14 @@ import '../../../core/utils/format.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/app_card.dart';
 import '../../auth/data/auth_controller.dart';
+import '../../clients/data/clients_controller.dart';
 import '../../clients/data/clients_repository.dart';
 import '../../clients/domain/cliente.dart';
+import '../../clients/presentation/cliente_form_page.dart';
+import '../../products/data/products_controller.dart';
 import '../../products/data/products_repository.dart';
 import '../../products/domain/producto.dart';
+import '../../products/presentation/producto_form_page.dart';
 import '../data/emission_controller.dart';
 import '../data/emission_repository.dart';
 import '../data/location_service.dart';
@@ -48,35 +52,49 @@ class _EmissionPageState extends State<EmissionPage> {
   double _rd(int cents) => cents / 100;
 
   Future<void> _pickCliente() async {
-    final repo = ClientsRepository(widget.auth);
+    final clientes = ClientsController(ClientsRepository(widget.auth));
     final cliente = await Navigator.of(context).push<Cliente>(
       MaterialPageRoute(
         builder: (_) => EntityPickerPage<Cliente>(
           title: 'Seleccionar cliente',
-          fetch: repo.listar,
+          fetch: clientes.fetch,
           titleOf: (c) => c.nombre,
           subtitleOf: (c) => c.rnc == null ? 'Sin RNC' : 'RNC ${c.rnc}',
+          createLabel: 'Nuevo cliente',
+          onCreate: (ctx) => Navigator.of(ctx).push<bool>(
+            MaterialPageRoute(
+              builder: (_) => ClienteFormPage(controller: clientes),
+            ),
+          ),
         ),
       ),
     );
+    clientes.dispose();
     if (cliente != null) _controller.setCliente(cliente);
   }
 
   Future<void> _pickProducto() async {
-    final repo = ProductsRepository(widget.auth);
+    final productos = ProductsController(ProductsRepository(widget.auth));
     final producto = await Navigator.of(context).push<Producto>(
       MaterialPageRoute(
         builder: (_) => EntityPickerPage<Producto>(
           title: 'Agregar producto',
-          fetch: repo.listar,
+          fetch: productos.fetch,
           titleOf: (p) => p.nombre,
           subtitleOf: (p) =>
               '${formatoRd(p.precio)} · ITBIS ${p.tasaItbis}%'
               '${p.activo ? '' : ' · Inactivo'}',
           enabledOf: (p) => p.activo,
+          createLabel: 'Nuevo producto',
+          onCreate: (ctx) => Navigator.of(ctx).push<bool>(
+            MaterialPageRoute(
+              builder: (_) => ProductoFormPage(controller: productos),
+            ),
+          ),
         ),
       ),
     );
+    productos.dispose();
     if (producto != null) _controller.addProducto(producto);
   }
 
@@ -323,9 +341,11 @@ class _EmissionPageState extends State<EmissionPage> {
     if (c.buscandoUbicacion) {
       text = 'Obteniendo ubicación…';
     } else if (c.ubicacion != null) {
+      final u = c.ubicacion!;
       text =
-          'Lat ${c.ubicacion!.latitud.toStringAsFixed(5)}, '
-          'Lon ${c.ubicacion!.longitud.toStringAsFixed(5)}';
+          u.lugar ??
+          'Lat ${u.latitud.toStringAsFixed(5)}, '
+              'Lon ${u.longitud.toStringAsFixed(5)}';
     } else {
       text = switch (problem) {
         LocationDenied(permanent: true) => 'El permiso de ubicación está bloqueado. Actívalo en los ajustes de la app.',

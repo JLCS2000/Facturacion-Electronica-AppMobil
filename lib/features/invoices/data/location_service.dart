@@ -1,5 +1,7 @@
 import 'dart:async';
+import 'dart:ui' show Locale;
 
+import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
 
 /// Resultado de pedir la ubicación del teléfono.
@@ -8,10 +10,28 @@ sealed class LocationResult {
 }
 
 final class LocationFound extends LocationResult {
-  const LocationFound(this.latitud, this.longitud);
+  const LocationFound(this.latitud, this.longitud, {this.lugar});
 
   final double latitud;
   final double longitud;
+
+  /// Dirección legible (calle, sector, provincia); `null` si no se resolvió.
+  final String? lugar;
+}
+
+/// Texto corto del lugar: calle, sector/ciudad y provincia, sin repetidos.
+String? describirLugar(Placemark p) {
+  final partes = <String>[];
+  for (final parte in [
+    p.street,
+    p.subLocality,
+    p.locality,
+    p.administrativeArea,
+  ]) {
+    final texto = parte?.trim() ?? '';
+    if (texto.isNotEmpty && !partes.contains(texto)) partes.add(texto);
+  }
+  return partes.isEmpty ? null : partes.join(', ');
 }
 
 /// El usuario negó el permiso. [permanent] indica "no volver a preguntar".
@@ -64,7 +84,11 @@ class GeolocatorLocationService implements LocationService {
           timeLimit: Duration(seconds: 20),
         ),
       );
-      return LocationFound(position.latitude, position.longitude);
+      return LocationFound(
+        position.latitude,
+        position.longitude,
+        lugar: await _lugar(position.latitude, position.longitude),
+      );
     } on TimeoutException {
       return const LocationUnavailable(
         'No se obtuvo la ubicación a tiempo. Sal a un lugar abierto e inténtalo de nuevo.',
@@ -73,6 +97,18 @@ class GeolocatorLocationService implements LocationService {
       return const LocationUnavailable(
         'No fue posible obtener la ubicación del teléfono.',
       );
+    }
+  }
+
+  /// La dirección es solo para mostrar: si falla, se muestran coordenadas.
+  Future<String?> _lugar(double latitud, double longitud) async {
+    try {
+      final marcas = await Geocoding(locale: const Locale('es', 'DO'))
+          .placemarkFromCoordinates(latitud, longitud)
+          .timeout(const Duration(seconds: 8));
+      return marcas.isEmpty ? null : describirLugar(marcas.first);
+    } catch (_) {
+      return null;
     }
   }
 
