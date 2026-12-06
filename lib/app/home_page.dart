@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 
 import '../core/widgets/app_card.dart';
@@ -6,6 +7,7 @@ import '../features/auth/data/auth_controller.dart';
 import '../features/auth/presentation/auth_page.dart';
 import '../features/clients/presentation/clients_page.dart';
 import '../features/dashboard/presentation/dashboard_page.dart';
+import '../features/community/presentation/community_home_page.dart';
 import '../features/invoices/presentation/invoices_page.dart';
 import '../features/products/presentation/products_page.dart';
 
@@ -22,6 +24,7 @@ class HomePage extends StatelessWidget {
           'Productos' => ProductsPage(auth: auth),
           'Mis facturas' => InvoicesPage(auth: auth),
           'Dashboard' => DashboardPage(auth: auth),
+          'Perfil y comunidad' => CommunityHomePage(auth: auth),
           _ => ModulePlaceholder(title: name),
         },
       ),
@@ -48,6 +51,7 @@ class HomePage extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
+
     return Scaffold(
       body: SafeArea(
         child: Column(
@@ -348,16 +352,17 @@ class HomePage extends StatelessWidget {
 
 class _Metric extends StatelessWidget {
   const _Metric({required this.label});
+
   final String label;
 
   @override
   Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Text(label, style: Theme.of(context).textTheme.bodySmall),
-      Text('—', style: Theme.of(context).textTheme.titleSmall),
-    ],
-  );
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(label, style: Theme.of(context).textTheme.bodySmall),
+          Text('—', style: Theme.of(context).textTheme.titleSmall),
+        ],
+      );
 }
 
 class _QuickAccess extends StatelessWidget {
@@ -367,6 +372,7 @@ class _QuickAccess extends StatelessWidget {
     required this.icon,
     required this.onTap,
   });
+
   final String label;
   final String subtitle;
   final IconData icon;
@@ -375,6 +381,7 @@ class _QuickAccess extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+
     return AppCard(
       onTap: onTap,
       padding: const EdgeInsets.all(10),

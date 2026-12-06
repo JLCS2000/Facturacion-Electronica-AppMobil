@@ -17,7 +17,7 @@ El cliente muestra los errores de la API y, ante 429, muestra el tiempo cuando e
 
 ## Archivos y uso
 
-- `lib/core/network/`: transporte Dio y error común. Para futuras operaciones autenticadas, usar `AuthController.authenticatedRequest`, que añade el token y activa el manejo de 401; gestionar rutas públicas con matrícula según Swagger. No añadir reintentos automáticos para emisión.
+- `lib/core/network/`: transporte Dio y error común. Para futuras operaciones autenticadas, usar `AuthController.authenticatedRequest`, que añade el token y activa el manejo de 401; gestionar rutas públicas con matrícula según Swagger. Para subir archivos usar `AuthController.authenticatedUpload` (multipart con progreso y cancelación; ver [perfil](perfil.md)). No añadir reintentos automáticos para emisión ni subidas.
 - `lib/features/auth/data/`: controlador de sesión y almacenamiento seguro.
 - `lib/features/auth/presentation/`: acceso, registro, recuperación, cambio y control de navegación.
 - Ejecutar `flutter run --dart-define=CAPTAIN_ENROLLMENT=MATRICULA_DEL_CAPITAN`. El valor incluido en el APK es extraíble: no usar esta configuración para secretos.

@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 
 import '../../../core/widgets/app_card.dart';
@@ -11,8 +12,10 @@ import '../../products/presentation/products_page.dart';
 import '../data/invoices_controller.dart';
 import '../data/invoices_repository.dart';
 import '../domain/factura.dart';
+import '../domain/invoice_summary.dart';
 import 'factura_detail_page.dart';
 import 'factura_map_page.dart';
+import 'invoice_attachments_page.dart';
 
 class InvoicesPage extends StatefulWidget {
   const InvoicesPage({required this.auth, super.key});
@@ -42,6 +45,7 @@ class _InvoicesPageState extends State<InvoicesPage> {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
+
     return Scaffold(
       body: SafeArea(
         child: ListenableBuilder(
@@ -131,7 +135,10 @@ class _InvoicesPageState extends State<InvoicesPage> {
             icon: Icon(Icons.inventory_2_outlined),
             label: 'Productos',
           ),
-          NavigationDestination(icon: Icon(Icons.menu), label: 'Más'),
+          NavigationDestination(
+            icon: Icon(Icons.menu),
+            label: 'Más',
+          ),
         ],
       ),
     );
@@ -139,6 +146,7 @@ class _InvoicesPageState extends State<InvoicesPage> {
 
   Widget _contenido() {
     final c = _controller;
+
     if (c.cargando && c.items.isEmpty) {
       return const CatalogFeedback(
         icon: Icons.description_outlined,
@@ -146,6 +154,7 @@ class _InvoicesPageState extends State<InvoicesPage> {
         isLoading: true,
       );
     }
+
     if (c.error != null) {
       return CatalogFeedback(
         icon: Icons.cloud_off_outlined,
@@ -156,6 +165,7 @@ class _InvoicesPageState extends State<InvoicesPage> {
         onAction: c.refrescar,
       );
     }
+
     if (c.items.isEmpty) {
       return const CatalogFeedback(
         icon: Icons.description_outlined,
@@ -163,6 +173,7 @@ class _InvoicesPageState extends State<InvoicesPage> {
         message: 'Emite tu primer comprobante e-CF para empezar.',
       );
     }
+
     return RefreshIndicator(
       onRefresh: c.refrescar,
       child: ListView.separated(
@@ -183,8 +194,13 @@ class _InvoicesPageState extends State<InvoicesPage> {
                   : null,
             );
           }
+
           final factura = c.items[index];
-          return _FacturaCard(factura: factura, auth: widget.auth);
+
+          return _FacturaCard(
+            factura: factura,
+            auth: widget.auth,
+          );
         },
       ),
     );
@@ -192,10 +208,12 @@ class _InvoicesPageState extends State<InvoicesPage> {
 
   void _navegar(int index) {
     if (index == 1) return;
+
     if (index == 0) {
       Navigator.of(context).pop();
       return;
     }
+
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => switch (index) {
@@ -209,10 +227,44 @@ class _InvoicesPageState extends State<InvoicesPage> {
 }
 
 class _FacturaCard extends StatelessWidget {
-  const _FacturaCard({required this.factura, required this.auth});
+  const _FacturaCard({
+    required this.factura,
+    required this.auth,
+  });
 
   final Factura factura;
   final AuthController auth;
+
+  void _abrirDetalle(BuildContext context) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => FacturaDetailPage(
+          auth: auth,
+          facturaId: factura.id,
+        ),
+      ),
+    );
+  }
+
+  void _abrirAdjuntos(BuildContext context) {
+    final invoice = InvoiceSummary(
+      id: factura.id,
+      ncf: factura.ncf.isEmpty ? null : factura.ncf,
+      type: factura.tipoEcf,
+      date: factura.fechaEmision,
+      total: factura.total,
+      status: factura.estadoDgii,
+    );
+
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => InvoiceAttachmentsPage(
+          auth: auth,
+          invoice: invoice,
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -220,6 +272,7 @@ class _FacturaCard extends StatelessWidget {
     final colors = theme.colorScheme;
 
     AppStatusTone tone;
+
     switch (factura.estadoDgii.toLowerCase()) {
       case 'aceptado':
       case 'aprobado':
@@ -231,13 +284,7 @@ class _FacturaCard extends StatelessWidget {
     }
 
     return AppCard(
-      onTap: () {
-        Navigator.of(context).push(
-          MaterialPageRoute<void>(
-            builder: (_) => FacturaDetailPage(auth: auth, facturaId: factura.id),
-          ),
-        );
-      },
+      onTap: () => _abrirDetalle(context),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -247,13 +294,14 @@ class _FacturaCard extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    Text(
-                      factura.ncf.isNotEmpty ? factura.ncf : 'Sin NCF',
-                      style: theme.textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.bold,
+                    Expanded(
+                      child: Text(
+                        factura.ncf.isNotEmpty ? factura.ncf : 'Sin NCF',
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     ),
-                    const Spacer(),
                     AppStatusBadge(
                       label: factura.estadoDgii.toUpperCase(),
                       tone: tone,
@@ -283,6 +331,12 @@ class _FacturaCard extends StatelessWidget {
                 ),
               ],
             ),
+          ),
+          const SizedBox(width: 4),
+          IconButton(
+            tooltip: 'Ver y agregar fotografías',
+            onPressed: () => _abrirAdjuntos(context),
+            icon: const Icon(Icons.attach_file),
           ),
         ],
       ),
